@@ -14,7 +14,7 @@
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--text);font-family:system-ui,"Noto Sans Bengali",sans-serif;display:flex;justify-content:center}
-.wrap{width:100%;max-width:460px;height:100%;background:var(--card);display:flex;flex-direction:column}
+.wrap{width:100%;max-width:460px;height:100%;background:var(--card);display:flex;flex-direction:column;position:relative;overflow:hidden}
 [hidden]{display:none!important}
 #auth{padding:40px 24px;display:flex;flex-direction:column;gap:12px;justify-content:center;height:100%}
 #auth h1{text-align:center;margin:0 0 8px}
@@ -22,9 +22,10 @@ input{border:1px solid var(--them);background:var(--bg);color:var(--text);border
 button{border:0;border-radius:12px;padding:13px;font-size:16px;cursor:pointer;background:var(--accent);color:#fff}
 button.alt{background:var(--them);color:var(--text)}
 #err{color:#e5484d;font-size:14px;min-height:18px;text-align:center}
-header{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--them)}
-header b{font-size:18px}
-header button{padding:8px 12px;font-size:14px}
+header{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--them)}
+header b{font-size:18px;flex:1}
+header button{padding:0;width:40px;height:40px;border-radius:50%;font-size:18px}
+header button.out{width:auto;padding:0 12px;border-radius:12px;font-size:14px}
 #msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
 .m{max-width:78%;padding:9px 13px;border-radius:16px;line-height:1.4;word-wrap:break-word}
 .m.me{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:4px}
@@ -34,6 +35,18 @@ header button{padding:8px 12px;font-size:14px}
 footer{display:flex;gap:8px;padding:10px;border-top:1px solid var(--them);padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
 footer input{flex:1;border-radius:22px}
 footer button{border-radius:22px;padding:0 16px}
+.ov{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:60px 20px 40px;color:#fff;text-align:center;background:linear-gradient(160deg,#3b0a2a,#be185d 60%,#fb7185)}
+.ov .big{font-size:64px}
+.ov h2{margin:8px 0 4px}
+.ov p{margin:0;opacity:.85}
+.ctl{display:flex;gap:18px;position:relative;z-index:2}
+.ctl button{width:60px;height:60px;border-radius:50%;padding:0;font-size:24px;background:rgba(255,255,255,.2);color:#fff}
+.ctl .red{background:#e5484d}
+.ctl .green{background:#16a34a}
+#rv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+#lv{position:absolute;top:20px;right:16px;width:96px;height:130px;object-fit:cover;border-radius:12px;z-index:3;background:#000;transform:scaleX(-1)}
+.ov .top{position:relative;z-index:2}
+.novid #rv,.novid #lv{display:none}
 </style>
 </head>
 <body>
@@ -47,8 +60,14 @@ footer button{border-radius:22px;padding:0 16px}
     <button id="login">লগইন</button>
     <button id="signup" class="alt">নতুন অ্যাকাউন্ট খুলুন</button>
   </div>
+
   <div id="chat" hidden style="display:flex;flex-direction:column;height:100%">
-    <header><b>💞 আমাদের চ্যাট</b><button id="logout" class="alt">বের হই</button></header>
+    <header>
+      <b>💞 আমাদের চ্যাট</b>
+      <button id="vcall" class="alt" aria-label="ভয়েস কল">📞</button>
+      <button id="ccall" class="alt" aria-label="ভিডিও কল">🎥</button>
+      <button id="logout" class="alt out">বের হই</button>
+    </header>
     <div id="msgs"></div>
     <footer>
       <button id="heart" class="alt" aria-label="হার্ট">❤️</button>
@@ -56,12 +75,31 @@ footer button{border-radius:22px;padding:0 16px}
       <button id="send">পাঠান</button>
     </footer>
   </div>
+
+  <div id="call" class="ov" hidden>
+    <video id="rv" autoplay playsinline></video>
+    <video id="lv" autoplay playsinline muted></video>
+    <div class="top"><div class="big">💕</div><h2 id="cname">কল</h2><p id="cstat">ডাকা হচ্ছে...</p></div>
+    <div class="ctl">
+      <button id="mute" aria-label="মাইক">🎤</button>
+      <button id="cam" aria-label="ক্যামেরা">📷</button>
+      <button id="hang" class="red" aria-label="কল কাটুন">📵</button>
+    </div>
+  </div>
+
+  <div id="inc" class="ov" hidden>
+    <div class="top"><div class="big">📞</div><h2 id="iname">কল আসছে</h2><p id="itype">ভয়েস কল</p></div>
+    <div class="ctl">
+      <button id="decl" class="red" aria-label="কাটুন">📵</button>
+      <button id="acc" class="green" aria-label="ধরুন">📞</button>
+    </div>
+  </div>
 </div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, addDoc, query, orderBy, limit, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, addDoc, doc, setDoc, updateDoc, query, orderBy, limit, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCQbvpgjU2mxsaDhJWnYErGg2KKf__JSZ4",
@@ -76,7 +114,7 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 const $ = id => document.getElementById(id);
-let unsub = null;
+let unsub = null, unsubCalls = null;
 
 function showErr(e){
   const map = {
@@ -126,12 +164,15 @@ function render(docs, uid){
 
 onAuthStateChanged(auth, user => {
   if (unsub){ unsub(); unsub = null; }
+  if (unsubCalls){ unsubCalls(); unsubCalls = null; }
   if (user){
     $("auth").hidden = true; $("chat").hidden = false;
     const q = query(collection(db, "messages"), orderBy("createdAt"), limit(200));
     unsub = onSnapshot(q, snap => render(snap.docs, user.uid), e => { alert("মেসেজ আনতে সমস্যা: " + e.code); });
+    watchIncoming(user.uid);
   } else {
     $("auth").hidden = false; $("chat").hidden = true;
+    endLocal();
   }
 });
 
@@ -145,6 +186,145 @@ async function sendText(t){
 $("send").onclick = () => { const t = $("inp").value.trim(); $("inp").value = ""; sendText(t); };
 $("inp").addEventListener("keydown", e => { if (e.key === "Enter") $("send").click(); });
 $("heart").onclick = () => sendText("❤️");
+
+/* ---------- ভয়েস ও ভিডিও কল (WebRTC) ---------- */
+// কিছু মোবাইল নেটওয়ার্কে সরাসরি সংযোগ হয় না। তখন এখানে TURN সার্ভার যোগ করতে হবে।
+const ICE = { iceServers: [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }] };
+let pc = null, localStream = null, callId = null, unsubs = [], incoming = null, pending = [], isVideo = false;
+
+function showCall(name, text, video){
+  isVideo = video;
+  $("call").classList.toggle("novid", !video);
+  $("cam").hidden = !video;
+  $("cname").textContent = name;
+  $("cstat").textContent = text;
+  $("call").hidden = false;
+}
+
+async function setupPc(video){
+  pc = new RTCPeerConnection(ICE);
+  pending = [];
+  localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: video ? { facingMode: "user" } : false });
+  localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+  $("lv").srcObject = localStream;
+  const rs = new MediaStream();
+  $("rv").srcObject = rs;
+  pc.ontrack = e => e.streams[0].getTracks().forEach(t => rs.addTrack(t));
+  pc.onicecandidate = e => {
+    if (e.candidate && callId) addDoc(collection(db, "calls", callId, "cand"), { by: auth.currentUser.uid, c: JSON.stringify(e.candidate) }).catch(() => {});
+  };
+  pc.onconnectionstatechange = () => {
+    if (!pc) return;
+    if (pc.connectionState === "connected") $("cstat").textContent = "সংযুক্ত ✅";
+    if (pc.connectionState === "failed") $("cstat").textContent = "সংযোগ হয়নি (নেটওয়ার্ক সমস্যা)";
+  };
+}
+
+function listenCall(ref, caller){
+  unsubs.push(onSnapshot(ref, async s => {
+    const d = s.data();
+    if (!d || !pc) return;
+    if (caller && d.answer && !pc.currentRemoteDescription){
+      await pc.setRemoteDescription(d.answer);
+      pending.forEach(c => pc.addIceCandidate(c).catch(() => {}));
+      pending = [];
+    }
+    if (d.status === "ended" || d.status === "declined") endLocal();
+  }));
+  unsubs.push(onSnapshot(collection(db, "calls", ref.id, "cand"), snap => {
+    snap.docChanges().forEach(ch => {
+      if (ch.type !== "added" || !pc) return;
+      const x = ch.doc.data();
+      if (x.by === auth.currentUser.uid) return;
+      const c = JSON.parse(x.c);
+      if (pc.remoteDescription) pc.addIceCandidate(c).catch(() => {}); else pending.push(c);
+    });
+  }));
+}
+
+async function startCall(video){
+  if (pc) return;
+  try {
+    const ref = doc(collection(db, "calls"));
+    callId = ref.id;
+    showCall("কল", video ? "ভিডিও কলে ডাকা হচ্ছে..." : "ভয়েস কলে ডাকা হচ্ছে...", video);
+    await setupPc(video);
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    await setDoc(ref, { video, from: auth.currentUser.uid, name: auth.currentUser.displayName || "", offer: { type: offer.type, sdp: offer.sdp }, status: "ringing", ts: serverTimestamp() });
+    listenCall(ref, true);
+  } catch(e){
+    alert("কল শুরু হয়নি: " + (e.name || e.code || e.message) + " (মাইক/ক্যামেরার অনুমতি দিয়েছেন?)");
+    endLocal();
+  }
+}
+
+function watchIncoming(uid){
+  const q = query(collection(db, "calls"), orderBy("ts", "desc"), limit(1));
+  unsubCalls = onSnapshot(q, s => {
+    const dd = s.docs[0];
+    if (!dd) return;
+    const d = dd.data({ serverTimestamps: "estimate" });
+    if (d.status === "ringing" && d.from !== uid && !pc && d.ts && Date.now() - d.ts.toMillis() < 45000){
+      incoming = { ref: dd.ref, d };
+      $("iname").textContent = (d.name || "কেউ") + " ডাকছে";
+      $("itype").textContent = d.video ? "ভিডিও কল" : "ভয়েস কল";
+      $("inc").hidden = false;
+    } else if (incoming && incoming.ref.id === dd.id && d.status !== "ringing"){
+      incoming = null; $("inc").hidden = true;
+    }
+  });
+}
+
+$("acc").onclick = async () => {
+  if (!incoming) return;
+  const { ref, d } = incoming;
+  incoming = null; $("inc").hidden = true;
+  callId = ref.id;
+  showCall(d.name || "কল", "সংযোগ হচ্ছে...", d.video);
+  try {
+    await setupPc(d.video);
+    await pc.setRemoteDescription(d.offer);
+    const ans = await pc.createAnswer();
+    await pc.setLocalDescription(ans);
+    await updateDoc(ref, { answer: { type: ans.type, sdp: ans.sdp }, status: "active" });
+    listenCall(ref, false);
+  } catch(e){
+    alert("কল ধরা যায়নি: " + (e.name || e.code || e.message));
+    endLocal();
+  }
+};
+$("decl").onclick = async () => {
+  if (!incoming) return;
+  const ref = incoming.ref;
+  incoming = null; $("inc").hidden = true;
+  updateDoc(ref, { status: "declined" }).catch(() => {});
+};
+$("hang").onclick = () => {
+  if (callId) updateDoc(doc(db, "calls", callId), { status: "ended" }).catch(() => {});
+  endLocal();
+};
+$("mute").onclick = () => {
+  if (!localStream) return;
+  const t = localStream.getAudioTracks()[0];
+  if (t){ t.enabled = !t.enabled; $("mute").textContent = t.enabled ? "🎤" : "🔇"; }
+};
+$("cam").onclick = () => {
+  if (!localStream) return;
+  const t = localStream.getVideoTracks()[0];
+  if (t){ t.enabled = !t.enabled; $("cam").textContent = t.enabled ? "📷" : "🚫"; }
+};
+function endLocal(){
+  unsubs.forEach(u => u()); unsubs = [];
+  if (pc){ try { pc.close(); } catch(e){} pc = null; }
+  if (localStream){ localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+  callId = null; pending = [];
+  $("rv").srcObject = null; $("lv").srcObject = null;
+  $("mute").textContent = "🎤"; $("cam").textContent = "📷";
+  $("call").hidden = true;
+}
+$("vcall").onclick = () => startCall(false);
+$("ccall").onclick = () => startCall(true);
 </script>
 <script>if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js"); }</script>
 </body>
