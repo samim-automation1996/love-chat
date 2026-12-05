@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>লাভ চ্যাট</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#e11d6a">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--bg:#fff1f5;--card:#fffafb;--text:#3b1626;--muted:#9b6b7e;--accent:#e11d6a;--them:#fde2ea}
 @media (prefers-color-scheme:dark){:root{--bg:#1a1018;--card:#231521;--text:#ffeef4;--muted:#d49ab3;--them:#3a2033}}
@@ -142,5 +146,6 @@ $("send").onclick = () => { const t = $("inp").value.trim(); $("inp").value = ""
 $("inp").addEventListener("keydown", e => { if (e.key === "Enter") $("send").click(); });
 $("heart").onclick = () => sendText("❤️");
 </script>
+<script>if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js"); }</script>
 </body>
 </html>
