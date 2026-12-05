@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>লাভ চ্যাট</title>
+<style>
+:root{--bg:#fff1f5;--card:#fffafb;--text:#3b1626;--muted:#9b6b7e;--accent:#e11d6a;--them:#fde2ea}
+@media (prefers-color-scheme:dark){:root{--bg:#1a1018;--card:#231521;--text:#ffeef4;--muted:#d49ab3;--them:#3a2033}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,"Noto Sans Bengali",sans-serif;display:flex;justify-content:center}
+.wrap{width:100%;max-width:460px;height:100%;background:var(--card);display:flex;flex-direction:column}
+[hidden]{display:none!important}
+#auth{padding:40px 24px;display:flex;flex-direction:column;gap:12px;justify-content:center;height:100%}
+#auth h1{text-align:center;margin:0 0 8px}
+input{border:1px solid var(--them);background:var(--bg);color:var(--text);border-radius:12px;padding:13px 14px;font-size:16px;outline:none;width:100%}
+button{border:0;border-radius:12px;padding:13px;font-size:16px;cursor:pointer;background:var(--accent);color:#fff}
+button.alt{background:var(--them);color:var(--text)}
+#err{color:#e5484d;font-size:14px;min-height:18px;text-align:center}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--them)}
+header b{font-size:18px}
+header button{padding:8px 12px;font-size:14px}
+#msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:78%;padding:9px 13px;border-radius:16px;line-height:1.4;word-wrap:break-word}
+.m.me{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:4px}
+.m.them{align-self:flex-start;background:var(--them);border-bottom-left-radius:4px}
+.m small{display:block;opacity:.65;font-size:11px;margin-top:2px}
+.m .n{font-size:12px;opacity:.8;margin-bottom:2px}
+footer{display:flex;gap:8px;padding:10px;border-top:1px solid var(--them);padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+footer input{flex:1;border-radius:22px}
+footer button{border-radius:22px;padding:0 16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="auth">
+    <h1>💞 লাভ চ্যাট</h1>
+    <input id="name" placeholder="আপনার নাম (নতুন অ্যাকাউন্টের জন্য)">
+    <input id="email" type="email" placeholder="ইমেইল" autocomplete="email">
+    <input id="pass" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" autocomplete="current-password">
+    <div id="err"></div>
+    <button id="login">লগইন</button>
+    <button id="signup" class="alt">নতুন অ্যাকাউন্ট খুলুন</button>
+  </div>
+  <div id="chat" hidden style="display:flex;flex-direction:column;height:100%">
+    <header><b>💞 আমাদের চ্যাট</b><button id="logout" class="alt">বের হই</button></header>
+    <div id="msgs"></div>
+    <footer>
+      <button id="heart" class="alt" aria-label="হার্ট">❤️</button>
+      <input id="inp" placeholder="মিষ্টি কিছু লিখো..." autocomplete="off">
+      <button id="send">পাঠান</button>
+    </footer>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, query, orderBy, limit, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCQbvpgjU2mxsaDhJWnYErGg2KKf__JSZ4",
+  authDomain: "love-chat-9524e.firebaseapp.com",
+  projectId: "love-chat-9524e",
+  storageBucket: "love-chat-9524e.firebasestorage.app",
+  messagingSenderId: "144935785382",
+  appId: "1:144935785382:web:8a00fa08906911dff43567"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const $ = id => document.getElementById(id);
+let unsub = null;
+
+function showErr(e){
+  const map = {
+    "auth/invalid-credential":"ইমেইল বা পাসওয়ার্ড ভুল",
+    "auth/email-already-in-use":"এই ইমেইলে আগেই অ্যাকাউন্ট আছে",
+    "auth/weak-password":"পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে",
+    "auth/invalid-email":"ইমেইলটা ঠিক নেই",
+    "auth/network-request-failed":"ইন্টারনেট সংযোগ দেখুন"
+  };
+  $("err").textContent = (map[e.code] || "সমস্যা হয়েছে") + " (" + (e.code || e.message) + ")";
+}
+
+$("login").onclick = async () => {
+  $("err").textContent = "";
+  try { await signInWithEmailAndPassword(auth, $("email").value.trim(), $("pass").value); }
+  catch(e){ showErr(e); }
+};
+$("signup").onclick = async () => {
+  $("err").textContent = "";
+  try {
+    const c = await createUserWithEmailAndPassword(auth, $("email").value.trim(), $("pass").value);
+    await updateProfile(c.user, { displayName: $("name").value.trim() || $("email").value.split("@")[0] });
+  } catch(e){ showErr(e); }
+};
+$("logout").onclick = () => signOut(auth);
+
+function render(docs, uid){
+  const box = $("msgs");
+  box.textContent = "";
+  docs.forEach(d => {
+    const x = d.data({ serverTimestamps: "estimate" });
+    const el = document.createElement("div");
+    el.className = "m " + (x.uid === uid ? "me" : "them");
+    if (x.uid !== uid){
+      const n = document.createElement("div");
+      n.className = "n"; n.textContent = x.name || "";
+      el.appendChild(n);
+    }
+    el.appendChild(document.createTextNode(x.text));
+    const s = document.createElement("small");
+    s.textContent = x.createdAt ? x.createdAt.toDate().toLocaleTimeString("bn-BD", { hour: "numeric", minute: "2-digit" }) : "";
+    el.appendChild(s);
+    box.appendChild(el);
+  });
+  box.scrollTop = box.scrollHeight;
+}
+
+onAuthStateChanged(auth, user => {
+  if (unsub){ unsub(); unsub = null; }
+  if (user){
+    $("auth").hidden = true; $("chat").hidden = false;
+    const q = query(collection(db, "messages"), orderBy("createdAt"), limit(200));
+    unsub = onSnapshot(q, snap => render(snap.docs, user.uid), e => { alert("মেসেজ আনতে সমস্যা: " + e.code); });
+  } else {
+    $("auth").hidden = false; $("chat").hidden = true;
+  }
+});
+
+async function sendText(t){
+  const u = auth.currentUser;
+  if (!u || !t) return;
+  try {
+    await addDoc(collection(db, "messages"), { text: t, uid: u.uid, name: u.displayName || "", createdAt: serverTimestamp() });
+  } catch(e){ alert("পাঠানো যায়নি: " + e.code); }
+}
+$("send").onclick = () => { const t = $("inp").value.trim(); $("inp").value = ""; sendText(t); };
+$("inp").addEventListener("keydown", e => { if (e.key === "Enter") $("send").click(); });
+$("heart").onclick = () => sendText("❤️");
+</script>
+</body>
+</html>
