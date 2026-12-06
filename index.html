@@ -48,6 +48,16 @@ footer button{border-radius:22px;padding:0 16px}
 .ov .top{position:relative;z-index:2}
 .ctl .wide{width:auto;border-radius:30px;padding:0 22px;font-size:18px}
 .novid #rv,.novid #lv{display:none}
+/* iconv2 */
+.ctl svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}
+.ctl .sl{display:none}
+.ctl .off .sl{display:block}
+.ctl button.gl{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.ctl button.sq{border-radius:22px}
+.ctl button.gl.off{background:#fff}
+.ctl button.gl.off svg{stroke:#be185d}
+.ctl button.wide{height:64px;display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#ff5f6d,#e5484d);box-shadow:0 6px 18px rgba(229,72,77,.45)}
+.ctl button.wide svg{fill:#fff;stroke:none;width:26px;height:26px;margin:0}
 </style>
 </head>
 <body>
@@ -82,9 +92,9 @@ footer button{border-radius:22px;padding:0 16px}
     <video id="lv" autoplay playsinline muted></video>
     <div class="top"><div class="big">💕</div><h2 id="cname">কল</h2><p id="cstat">ডাকা হচ্ছে...</p></div>
     <div class="ctl">
-      <button id="mute" aria-label="মাইক">🎤</button>
-      <button id="cam" aria-label="ক্যামেরা">📷</button>
-      <button id="hang" class="red wide">📵 কল কাটুন</button>
+      <button id="mute" class="gl" aria-label="মাইক"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/><path class="sl" d="M4 4l16 16"/></svg></button>
+      <button id="cam" class="gl sq" aria-label="ক্যামেরা"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="12" height="10" rx="3"/><path d="M15 11l6-3v8l-6-3"/><path class="sl" d="M4 4l16 16"/></svg></button>
+      <button id="hang" class="red wide" aria-label="কল কাটুন"><svg viewBox="0 0 24 24"><path d="M3 14.5c5-4.5 13-4.5 18 0l-2 3.2-3.2-1.6v-2.4c-1.8-.6-3.6-.6-5.6 0v2.4l-3.2 1.6z"/></svg><span>কল কাটুন</span></button>
     </div>
   </div>
 
@@ -309,12 +319,12 @@ $("hang").onclick = () => {
 $("mute").onclick = () => {
   if (!localStream) return;
   const t = localStream.getAudioTracks()[0];
-  if (t){ t.enabled = !t.enabled; $("mute").textContent = t.enabled ? "🎤" : "🔇"; }
+  if (t){ t.enabled = !t.enabled; $("mute").classList.toggle("off", !t.enabled); }
 };
 $("cam").onclick = () => {
   if (!localStream) return;
   const t = localStream.getVideoTracks()[0];
-  if (t){ t.enabled = !t.enabled; $("cam").textContent = t.enabled ? "📷" : "🚫"; }
+  if (t){ t.enabled = !t.enabled; $("cam").classList.toggle("off", !t.enabled); }
 };
 let tInt = null, tStart = 0;
 function startTimer(){
@@ -335,7 +345,7 @@ function endLocal(){
   if (localStream){ localStream.getTracks().forEach(t => t.stop()); localStream = null; }
   callId = null; pending = [];
   $("rv").srcObject = null; $("lv").srcObject = null;
-  $("mute").textContent = "🎤"; $("cam").textContent = "📷";
+  $("mute").classList.remove("off"); $("cam").classList.remove("off");
   $("call").hidden = true;
 }
 window.addEventListener("popstate", () => {
