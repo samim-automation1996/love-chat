@@ -217,7 +217,7 @@ async function setupPc(video){
   };
   pc.onconnectionstatechange = () => {
     if (!pc) return;
-    if (pc.connectionState === "connected") $("cstat").textContent = "সংযুক্ত ✅";
+    if (pc.connectionState === "connected") startTimer();
     if (pc.connectionState === "failed") $("cstat").textContent = "সংযোগ হয়নি (নেটওয়ার্ক সমস্যা)";
   };
 }
@@ -316,7 +316,20 @@ $("cam").onclick = () => {
   const t = localStream.getVideoTracks()[0];
   if (t){ t.enabled = !t.enabled; $("cam").textContent = t.enabled ? "📷" : "🚫"; }
 };
+let tInt = null, tStart = 0;
+function startTimer(){
+  if (tInt) return;
+  tStart = Date.now();
+  const tick = () => {
+    const t = Math.floor((Date.now() - tStart) / 1000);
+    const m = String(Math.floor(t / 60)).padStart(2, "0"), x = String(t % 60).padStart(2, "0");
+    $("cstat").textContent = "সংযুক্ত ✅  " + m + ":" + x;
+  };
+  tick();
+  tInt = setInterval(tick, 1000);
+}
 function endLocal(){
+  if (tInt){ clearInterval(tInt); tInt = null; }
   unsubs.forEach(u => u()); unsubs = [];
   if (pc){ try { pc.close(); } catch(e){} pc = null; }
   if (localStream){ localStream.getTracks().forEach(t => t.stop()); localStream = null; }
