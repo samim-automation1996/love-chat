@@ -88,6 +88,8 @@ header button.hb.lo svg{fill:none;stroke:var(--accent);stroke-width:2;stroke-lin
 .tile span{position:absolute;left:8px;bottom:6px;font-size:12px;background:rgba(0,0,0,.45);padding:2px 8px;border-radius:10px}
 #gtiles.hasfocus{grid-template-columns:1fr}
 #gtiles.hasfocus .tile:not(.focus){display:none}
+#uname:not([hidden]),#home:not([hidden]){display:flex}
+#back{font-size:20px;color:var(--accent)}
 </style>
 </head>
 <body>
@@ -102,15 +104,30 @@ header button.hb.lo svg{fill:none;stroke:var(--accent);stroke-width:2;stroke-lin
     <button id="signup" class="alt">নতুন অ্যাকাউন্ট খুলুন</button>
   </div>
 
+  <button id="gban" class="alt" hidden></button>
+  <div id="uname" hidden style="padding:40px 24px;flex-direction:column;gap:12px;justify-content:center;height:100%">
+    <h1 style="text-align:center">নাম বেছে নিন</h1>
+    <input id="un" placeholder="ইউজারনেম (ইংরেজি ছোট অক্ষর, সংখ্যা, _)" autocapitalize="none">
+    <div id="uerr" style="color:#e5484d;text-align:center;min-height:18px"></div>
+    <button id="usave">সেভ করুন</button>
+  </div>
+  <div id="home" hidden style="height:100%;flex-direction:column">
+    <header><b>💞 আমার চ্যাট</b><button id="hout" class="hb lo" aria-label="বের হই"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></header>
+    <div style="padding:10px;display:flex;flex-direction:column;gap:8px">
+      <input id="find" placeholder="বন্ধুর ইউজারনেম (গ্রুপে কমা দিয়ে একাধিক)" autocapitalize="none">
+      <button id="start">চ্যাট শুরু করুন</button>
+      <div id="herr" style="color:#e5484d;font-size:14px;min-height:16px"></div>
+    </div>
+    <div id="list" style="flex:1;overflow-y:auto"></div>
+  </div>
   <div id="chat" hidden style="display:flex;flex-direction:column;height:100%">
     <header>
-      <b>💞 আমাদের চ্যাট</b>
+      <button id="back" class="hb lo" aria-label="পেছনে">←</button><b id="ctitle">💞 চ্যাট</b>
       <button id="vcall" class="hb" aria-label="ভয়েস কল" title="ভয়েস কল"><svg viewBox="0 0 24 24"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.92-6.8l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/></svg></button>
       <button id="ccall" class="hb" aria-label="ভিডিও কল" title="ভিডিও কল"><svg viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l3.29 3.29c.63.63 1.71.18 1.71-.71V7.91c0-.89-1.08-1.34-1.71-.71L17 10.5z"/></svg></button>
       <button id="gbtn" class="hb" aria-label="গ্রুপ কল" title="গ্রুপ কল"><svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg></button>
       <button id="logout" class="hb lo" aria-label="বের হই" title="বের হই"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
     </header>
-    <button id="gban" class="alt" hidden></button>
     <div id="msgs"></div>
     <footer>
       <button id="heart" class="alt" aria-label="হার্ট">❤️</button>
@@ -152,7 +169,7 @@ header button.hb.lo svg{fill:none;stroke:var(--accent);stroke-width:2;stroke-lin
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, addDoc, doc, setDoc, updateDoc, deleteDoc, getDocs, where, query, orderBy, limit, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, addDoc, doc, setDoc, updateDoc, getDoc, deleteDoc, getDocs, where, query, orderBy, limit, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCQbvpgjU2mxsaDhJWnYErGg2KKf__JSZ4",
@@ -220,21 +237,22 @@ onAuthStateChanged(auth, user => {
   if (unsubCalls){ unsubCalls(); unsubCalls = null; }
   if (unsubG){ unsubG(); unsubG = null; }
   if (user){
-    $("auth").hidden = true; $("chat").hidden = false;
-    const q = query(collection(db, "messages"), orderBy("createdAt"), limit(200));
-    unsub = onSnapshot(q, snap => render(snap.docs, user.uid), e => { alert("মেসেজ আনতে সমস্যা: " + e.code); });
+    $("auth").hidden = true;
+    boot(user);
+    
     watchIncoming(user.uid); watchGroups();
   } else {
-    $("auth").hidden = false; $("chat").hidden = true; leaveGroup();
+    $("auth").hidden = false; $("chat").hidden = true; $("home").hidden = true; $("uname").hidden = true; cur = null; if (unsubChats){ unsubChats(); unsubChats = null; } leaveGroup();
     endLocal();
   }
 });
 
 async function sendText(t){
   const u = auth.currentUser;
-  if (!u || !t) return;
+  if (!u || !t || !cur) return;
   try {
-    await addDoc(collection(db, "messages"), { text: t, uid: u.uid, name: u.displayName || "", createdAt: serverTimestamp() });
+    await addDoc(collection(db, "chats", cur.id, "messages"), { text: t, uid: u.uid, name: u.displayName || "", createdAt: serverTimestamp() });
+    updateDoc(doc(db, "chats", cur.id), { last: t.slice(0, 40), upd: serverTimestamp() }).catch(() => {});
   } catch(e){ alert("পাঠানো যায়নি: " + e.code); }
 }
 $("send").onclick = () => { const t = $("inp").value.trim(); $("inp").value = ""; sendText(t); };
@@ -306,7 +324,7 @@ async function startCall(video){
     await setupPc(video);
     const offer = await pc.createOffer();
     await pc.setLocalDescription(offer);
-    await setDoc(ref, { video, from: auth.currentUser.uid, name: auth.currentUser.displayName || "", offer: { type: offer.type, sdp: offer.sdp }, status: "ringing", ts: serverTimestamp() });
+    await setDoc(ref, { video, from: auth.currentUser.uid, name: auth.currentUser.displayName || "", offer: { type: offer.type, sdp: offer.sdp }, status: "ringing", to: cur.other, ts: serverTimestamp() });
     listenCall(ref, true);
   } catch(e){
     alert("কল শুরু হয়নি: " + (e.name || e.code || e.message) + " (মাইক/ক্যামেরার অনুমতি দিয়েছেন?)");
@@ -315,10 +333,11 @@ async function startCall(video){
 }
 
 function watchIncoming(uid){
-  const q = query(collection(db, "calls"), orderBy("ts", "desc"), limit(1));
+  const q = query(collection(db, "calls"), where("to", "==", uid), where("status", "==", "ringing"));
   unsubCalls = onSnapshot(q, s => {
     const dd = s.docs[0];
-    if (!dd) return;
+    s.docs.forEach(x => { const t = x.data({ serverTimestamps: "estimate" }).ts; if (t && Date.now() - t.toMillis() > 45000) updateDoc(x.ref, { status: "missed" }).catch(() => {}); });
+    if (!dd){ if (incoming){ incoming = null; $("inc").hidden = true; } return; }
     const d = dd.data({ serverTimestamps: "estimate" });
     if (d.status === "ringing" && d.from !== uid && !pc && d.ts && Date.now() - d.ts.toMillis() < 45000){
       incoming = { ref: dd.ref, d };
@@ -443,9 +462,9 @@ function gBan(){
   } else { gInvite = null; b.hidden = true; }
 }
 function watchGroups(){
-  const q = query(collection(db, "gcalls"), orderBy("ts", "desc"), limit(1));
+  const q = query(collection(db, "gcalls"), where("members", "array-contains", auth.currentUser.uid));
   unsubG = onSnapshot(q, s => {
-    const dd = s.docs[0]; gLast = null;
+    gLast = null; const tm = x => (x.data({ serverTimestamps: "estimate" }).ts || { toMillis: () => 0 }).toMillis(); const dd = [...s.docs].filter(x => x.data().status === "open").sort((a, b) => tm(b) - tm(a))[0];
     if (dd){
       const d = dd.data({ serverTimestamps: "estimate" });
       if (d.status === "open" && d.ts && Date.now() - d.ts.toMillis() < 3 * 3600 * 1000) gLast = { gid: dd.id, video: d.video, name: d.name || "কেউ" };
@@ -523,7 +542,7 @@ async function startGroup(video){
   if (g || pc) return;
   try {
     const ref = doc(collection(db, "gcalls"));
-    await setDoc(ref, { video, from: auth.currentUser.uid, name: auth.currentUser.displayName || "", status: "open", ts: serverTimestamp() });
+    await setDoc(ref, { video, from: auth.currentUser.uid, name: auth.currentUser.displayName || "", status: "open", members: cur.members, chat: cur.id, ts: serverTimestamp() });
     joinGroup(ref.id, video, true);
   } catch(e){ alert("গ্রুপ কল শুরু হয়নি: " + (e.code || e.message)); }
 }
@@ -583,9 +602,78 @@ async function leaveGroup(){
     } else if (c.starter) await updateDoc(doc(db, "gcalls", c.gid), { status: "ended" });
   } catch(e){}
 }
-$("gbtn").onclick = () => { if (!g) startGroup(confirm("ভিডিও সহ গ্রুপ কল?\n(ঠিক আছে = ভিডিও, বাতিল = শুধু ভয়েস)")); };
+$("gbtn").onclick = () => { if (!g && cur) startGroup(confirm("ভিডিও সহ গ্রুপ কল?\n(ঠিক আছে = ভিডিও, বাতিল = শুধু ভয়েস)")); };
 $("gban").onclick = () => { if (gInvite) joinGroup(gInvite.gid, gInvite.video, false); };
 $("ghang").onclick = leaveGroup;
+
+/* ---------- ইউজারনেম ও ব্যক্তিগত চ্যাট ---------- */
+let cur = null, unsubChats = null, myName = "";
+const chatTitle = (c, uid) => c.title || Object.entries(c.names || {}).filter(([k]) => k !== uid).map(([, v]) => "@" + v).join(", ");
+async function boot(user){
+  $("home").hidden = true; $("chat").hidden = true; $("uname").hidden = true;
+  try {
+    const u = await getDoc(doc(db, "users", user.uid));
+    if (!u.exists()){ $("uname").hidden = false; return; }
+    myName = u.data().username;
+    showHome(user);
+  } catch(e){ alert("তথ্য আনতে সমস্যা: " + (e.code || e.message)); }
+}
+$("usave").onclick = async () => {
+  const n = $("un").value.trim().toLowerCase(), u = auth.currentUser;
+  if (!/^[a-z0-9_]{3,20}$/.test(n)){ $("uerr").textContent = "৩-২০টি ইংরেজি ছোট অক্ষর, সংখ্যা বা _ দিন"; return; }
+  try {
+    await setDoc(doc(db, "usernames", n), { uid: u.uid });
+    await setDoc(doc(db, "users", u.uid), { username: n, name: u.displayName || n });
+    boot(u);
+  } catch(e){ $("uerr").textContent = "এই নাম নেওয়া আছে, অন্যটা দিন"; }
+};
+function showHome(user){
+  $("home").hidden = false;
+  if (unsubChats) unsubChats();
+  const tm = x => (x.data({ serverTimestamps: "estimate" }).upd || { toMillis: () => 0 }).toMillis();
+  unsubChats = onSnapshot(query(collection(db, "chats"), where("members", "array-contains", user.uid)), s => {
+    const box = $("list"); box.textContent = "";
+    [...s.docs].sort((a, b) => tm(b) - tm(a)).forEach(d => {
+      const c = d.data(), b = document.createElement("button");
+      b.className = "alt"; b.style.cssText = "width:100%;text-align:left;border-radius:0;border-bottom:1px solid var(--them)";
+      b.textContent = chatTitle(c, user.uid) + (c.last ? " — " + c.last : "");
+      b.onclick = () => openChat(d.id, c);
+      box.appendChild(b);
+    });
+  }, () => {});
+}
+$("start").onclick = async () => {
+  const me = auth.currentUser, list = [...new Set($("find").value.toLowerCase().split(",").map(x => x.trim().replace(/^@/, "")).filter(Boolean))];
+  $("herr").textContent = "";
+  if (!list.length) return;
+  try {
+    const members = [me.uid], names = { [me.uid]: myName };
+    for (const n of list){
+      if (n === myName) continue;
+      const r = await getDoc(doc(db, "usernames", n));
+      if (!r.exists()) throw new Error("'" + n + "' নামে কেউ নেই");
+      members.push(r.data().uid); names[r.data().uid] = n;
+    }
+    if (members.length < 2) throw new Error("অন্য কারও নাম দিন");
+    const id = members.length === 2 ? [...members].sort().join("_") : doc(collection(db, "chats")).id;
+    const c = { members, names, upd: serverTimestamp() };
+    if (members.length > 2) c.title = "👥 " + Object.values(names).map(x => "@" + x).join(", ");
+    await setDoc(doc(db, "chats", id), c, { merge: true });
+    $("find").value = "";
+    openChat(id, c);
+  } catch(e){ $("herr").textContent = e.message; }
+};
+function openChat(id, c){
+  const me = auth.currentUser.uid, two = c.members.length === 2;
+  cur = { id, members: c.members, other: two ? c.members.find(x => x !== me) : null };
+  $("ctitle").textContent = chatTitle(c, me);
+  $("vcall").hidden = $("ccall").hidden = !two;
+  $("home").hidden = true; $("chat").hidden = false;
+  if (unsub) unsub();
+  unsub = onSnapshot(query(collection(db, "chats", id, "messages"), orderBy("createdAt"), limit(200)), snap => render(snap.docs, me), e => alert("মেসেজ আনতে সমস্যা: " + e.code));
+}
+$("back").onclick = () => { if (unsub){ unsub(); unsub = null; } cur = null; $("chat").hidden = true; $("home").hidden = false; };
+$("hout").onclick = () => $("logout").onclick();
 $("gmute").onclick = () => { const t = g && g.stream.getAudioTracks()[0]; if (t){ t.enabled = !t.enabled; $("gmute").classList.toggle("off", !t.enabled); } };
 $("gcam").onclick = () => { const t = g && g.stream.getVideoTracks()[0]; if (t){ t.enabled = !t.enabled; $("gcam").classList.toggle("off", !t.enabled); } };
 </script>
