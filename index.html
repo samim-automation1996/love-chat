@@ -76,6 +76,18 @@ header button.hb{width:42px;height:42px;border-radius:50%;padding:0;display:flex
 header button.hb svg{width:22px;height:22px;fill:#fff;stroke:none}
 header button.hb.lo{background:var(--them);box-shadow:none}
 header button.hb.lo svg{fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#lv,#rv{cursor:pointer}
+.swap #lv{top:0;right:0;width:100%;height:100%;border-radius:0;z-index:0}
+.swap #rv{inset:auto;top:20px;right:16px;width:96px;height:130px;border-radius:12px;z-index:3;background:#000}
+#gban{border-radius:0;padding:10px;font-size:14px;background:var(--them);color:var(--text)}
+.gov{justify-content:flex-start!important;gap:10px;padding:20px 12px 24px}
+.gov h2{margin:0}
+#gtiles{flex:1;width:100%;min-height:0;overflow:auto;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:8px}
+.tile{position:relative;border-radius:16px;overflow:hidden;background:rgba(0,0,0,.35);min-height:120px;cursor:pointer}
+.tile video{width:100%;height:100%;object-fit:cover}
+.tile span{position:absolute;left:8px;bottom:6px;font-size:12px;background:rgba(0,0,0,.45);padding:2px 8px;border-radius:10px}
+#gtiles.hasfocus{grid-template-columns:1fr}
+#gtiles.hasfocus .tile:not(.focus){display:none}
 </style>
 </head>
 <body>
@@ -95,8 +107,10 @@ header button.hb.lo svg{fill:none;stroke:var(--accent);stroke-width:2;stroke-lin
       <b>💞 আমাদের চ্যাট</b>
       <button id="vcall" class="hb" aria-label="ভয়েস কল" title="ভয়েস কল"><svg viewBox="0 0 24 24"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.92-6.8l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/></svg></button>
       <button id="ccall" class="hb" aria-label="ভিডিও কল" title="ভিডিও কল"><svg viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l3.29 3.29c.63.63 1.71.18 1.71-.71V7.91c0-.89-1.08-1.34-1.71-.71L17 10.5z"/></svg></button>
+      <button id="gbtn" class="hb" aria-label="গ্রুপ কল" title="গ্রুপ কল"><svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg></button>
       <button id="logout" class="hb lo" aria-label="বের হই" title="বের হই"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
     </header>
+    <button id="gban" class="alt" hidden></button>
     <div id="msgs"></div>
     <footer>
       <button id="heart" class="alt" aria-label="হার্ট">❤️</button>
@@ -116,6 +130,16 @@ header button.hb.lo svg{fill:none;stroke:var(--accent);stroke-width:2;stroke-lin
     </div>
   </div>
 
+  <div id="gcall" class="ov gov" hidden>
+    <div><h2>👥 গ্রুপ কল</h2><p id="gstat"></p></div>
+    <div id="gtiles"></div>
+    <div class="ctl">
+      <button id="gmute" class="cb"></button>
+      <button id="gcam" class="cb"></button>
+      <button id="ghang" class="cb red"></button>
+    </div>
+  </div>
+
   <div id="inc" class="ov" hidden>
     <div class="top"><div class="big">📞</div><h2 id="iname">কল আসছে</h2><p id="itype">ভয়েস কল</p></div>
     <div class="ctl">
@@ -128,7 +152,7 @@ header button.hb.lo svg{fill:none;stroke:var(--accent);stroke-width:2;stroke-lin
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, addDoc, doc, setDoc, updateDoc, query, orderBy, limit, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, addDoc, doc, setDoc, updateDoc, deleteDoc, getDocs, where, query, orderBy, limit, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCQbvpgjU2mxsaDhJWnYErGg2KKf__JSZ4",
@@ -143,7 +167,7 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 const $ = id => document.getElementById(id);
-let unsub = null, unsubCalls = null;
+let unsub = null, unsubCalls = null, unsubG = null;
 
 function showErr(e){
   const map = {
@@ -168,7 +192,7 @@ $("signup").onclick = async () => {
     await updateProfile(c.user, { displayName: $("name").value.trim() || $("email").value.split("@")[0] });
   } catch(e){ showErr(e); }
 };
-$("logout").onclick = () => { if (confirm("বের হবেন?")) signOut(auth); };
+$("logout").onclick = () => { if (confirm("বের হবেন?")) leaveGroup().finally(() => signOut(auth)); };
 
 function render(docs, uid){
   const box = $("msgs");
@@ -194,13 +218,14 @@ function render(docs, uid){
 onAuthStateChanged(auth, user => {
   if (unsub){ unsub(); unsub = null; }
   if (unsubCalls){ unsubCalls(); unsubCalls = null; }
+  if (unsubG){ unsubG(); unsubG = null; }
   if (user){
     $("auth").hidden = true; $("chat").hidden = false;
     const q = query(collection(db, "messages"), orderBy("createdAt"), limit(200));
     unsub = onSnapshot(q, snap => render(snap.docs, user.uid), e => { alert("মেসেজ আনতে সমস্যা: " + e.code); });
-    watchIncoming(user.uid);
+    watchIncoming(user.uid); watchGroups();
   } else {
-    $("auth").hidden = false; $("chat").hidden = true;
+    $("auth").hidden = false; $("chat").hidden = true; leaveGroup();
     endLocal();
   }
 });
@@ -357,7 +382,7 @@ function startTimer(){
   tInt = setInterval(tick, 1000);
 }
 function endLocal(){
-  facing = "user"; $("lv").style.transform = "scaleX(-1)";
+  $("call").classList.remove("swap"); facing = "user"; $("lv").style.transform = "scaleX(-1)";
   if (tInt){ clearInterval(tInt); tInt = null; }
   unsubs.forEach(u => u()); unsubs = [];
   if (pc){ try { pc.close(); } catch(e){} pc = null; }
@@ -368,7 +393,7 @@ function endLocal(){
   $("call").hidden = true;
 }
 window.addEventListener("popstate", () => {
-  if (!$("call").hidden){
+  if (!$("call").hidden || !$("gcall").hidden){
     history.pushState({ call: 1 }, "");
     $("cstat").textContent = "কল কাটতে লাল 'কল কাটুন' বাটন চাপুন";
   }
@@ -399,6 +424,170 @@ $("flip").onclick = async () => {
 };
 $("vcall").onclick = () => startCall(false);
 $("ccall").onclick = () => startCall(true);
+
+/* ছোট ভিডিওতে ট্যাপ করলে বড়-ছোট বদল */
+$("lv").onclick = () => $("call").classList.add("swap");
+$("rv").onclick = () => $("call").classList.remove("swap");
+
+/* ---------- গ্রুপ কল (সর্বোচ্চ ৪ জন) ---------- */
+const MAXG = 4;
+let g = null, gInvite = null, gLast = null;
+["mute", "cam", "hang"].forEach(k => { $("g" + k).innerHTML = $(k).innerHTML; });
+
+function gBan(){
+  const b = $("gban");
+  if (gLast && !g){
+    gInvite = gLast;
+    b.textContent = "👥 " + gLast.name + " গ্রুপ " + (gLast.video ? "ভিডিও" : "ভয়েস") + " কলে আছে — যোগ দিন";
+    b.hidden = false;
+  } else { gInvite = null; b.hidden = true; }
+}
+function watchGroups(){
+  const q = query(collection(db, "gcalls"), orderBy("ts", "desc"), limit(1));
+  unsubG = onSnapshot(q, s => {
+    const dd = s.docs[0]; gLast = null;
+    if (dd){
+      const d = dd.data({ serverTimestamps: "estimate" });
+      if (d.status === "open" && d.ts && Date.now() - d.ts.toMillis() < 3 * 3600 * 1000) gLast = { gid: dd.id, video: d.video, name: d.name || "কেউ" };
+    }
+    gBan();
+  }, () => {});
+}
+function gTile(uid, name, mine){
+  const t = document.createElement("div"), v = document.createElement("video"), n = document.createElement("span");
+  t.className = "tile"; t.id = "t_" + uid;
+  v.autoplay = true; v.playsInline = true;
+  if (mine){ v.muted = true; v.style.transform = "scaleX(-1)"; }
+  n.textContent = mine ? "আমি" : (name || "বন্ধু");
+  t.append(v, n);
+  t.onclick = () => {
+    const on = !t.classList.contains("focus");
+    document.querySelectorAll("#gtiles .tile").forEach(x => x.classList.remove("focus"));
+    t.classList.toggle("focus", on);
+    $("gtiles").classList.toggle("hasfocus", on);
+  };
+  $("gtiles").appendChild(t);
+  return t;
+}
+function gSend(to, toSess, kind, data){
+  if (!g) return;
+  return addDoc(collection(db, "gcalls", g.gid, "sig"), { from: auth.currentUser.uid, fromSess: g.sess, to, toSess, kind, data: JSON.stringify(data) }).catch(() => {});
+}
+function gMake(uid, name, sess){
+  const c = new RTCPeerConnection(ICE);
+  const p = { pc: c, pending: [], sess, tile: gTile(uid, name, false) };
+  g.pcs[uid] = p;
+  g.stream.getTracks().forEach(t => c.addTrack(t, g.stream));
+  c.ontrack = e => { p.tile.querySelector("video").srcObject = e.streams[0]; };
+  c.onicecandidate = e => { if (e.candidate) gSend(uid, sess, "cand", e.candidate); };
+  return p;
+}
+function gDrop(uid){
+  const p = g && g.pcs[uid]; if (!p) return;
+  try { p.pc.close(); } catch(e){}
+  p.tile.remove(); delete g.pcs[uid];
+  if (!$("gtiles").querySelector(".focus")) $("gtiles").classList.remove("hasfocus");
+}
+async function gOffer(uid, name, sess){
+  if (!g || g.pcs[uid]) return;
+  try {
+    const p = gMake(uid, name, sess);
+    const o = await p.pc.createOffer();
+    await p.pc.setLocalDescription(o);
+    gSend(uid, sess, "offer", { type: o.type, sdp: o.sdp });
+  } catch(e){}
+}
+async function gSignal(x){
+  if (!g || x.to !== auth.currentUser.uid || x.toSess !== g.sess) return;
+  const d = JSON.parse(x.data); let p = g.pcs[x.from];
+  if (x.kind === "offer"){
+    if (p) gDrop(x.from);
+    p = gMake(x.from, g.names[x.from], x.fromSess);
+    await p.pc.setRemoteDescription(d);
+    (g.early[x.from] || []).filter(e => e.s === x.fromSess).forEach(e => p.pc.addIceCandidate(e.c).catch(() => {}));
+    delete g.early[x.from];
+    const a = await p.pc.createAnswer();
+    await p.pc.setLocalDescription(a);
+    gSend(x.from, x.fromSess, "answer", { type: a.type, sdp: a.sdp });
+  } else if (x.kind === "answer"){
+    if (!p || p.sess !== x.fromSess) return;
+    await p.pc.setRemoteDescription(d);
+    p.pending.forEach(c => p.pc.addIceCandidate(c).catch(() => {})); p.pending = [];
+  } else if (x.kind === "cand"){
+    if (p && p.sess === x.fromSess){
+      if (p.pc.remoteDescription) p.pc.addIceCandidate(d).catch(() => {}); else p.pending.push(d);
+    } else (g.early[x.from] = g.early[x.from] || []).push({ s: x.fromSess, c: d });
+  }
+}
+async function startGroup(video){
+  if (g || pc) return;
+  try {
+    const ref = doc(collection(db, "gcalls"));
+    await setDoc(ref, { video, from: auth.currentUser.uid, name: auth.currentUser.displayName || "", status: "open", ts: serverTimestamp() });
+    joinGroup(ref.id, video, true);
+  } catch(e){ alert("গ্রুপ কল শুরু হয়নি: " + (e.code || e.message)); }
+}
+async function joinGroup(gid, video, starter){
+  if (g || pc) return;
+  const me = auth.currentUser.uid, name = auth.currentUser.displayName || "";
+  g = { gid, video, starter, sess: Math.random().toString(36).slice(2, 10), pcs: {}, names: {}, early: {}, chain: Promise.resolve(), unsubs: [] };
+  gBan();
+  try {
+    const ps = await getDocs(collection(db, "gcalls", gid, "peers"));
+    if (ps.size >= MAXG && !ps.docs.some(x => x.id === me)) throw new Error("কল পূর্ণ (সর্বোচ্চ " + MAXG + " জন)");
+    g.stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: video ? { facingMode: "user" } : false });
+    $("gcall").hidden = false; $("gcam").hidden = !video;
+    history.pushState({ call: 1 }, "");
+    gTile(me, name, true).querySelector("video").srcObject = g.stream;
+    await setDoc(doc(db, "gcalls", gid, "peers", me), { name, sess: g.sess, joined: serverTimestamp() });
+    g.joined = true;
+    g.unsubs.push(onSnapshot(collection(db, "gcalls", gid, "peers"), snap => {
+      if (!g) return;
+      g.peerCount = snap.size;
+      $("gstat").textContent = snap.size + " জন কলে আছেন";
+      snap.docChanges().forEach(ch => {
+        const uid = ch.doc.id; if (uid === me) return;
+        const d = ch.doc.data();
+        if (ch.type === "removed"){ gDrop(uid); return; }
+        g.names[uid] = d.name;
+        if (g.pcs[uid]){
+          if (g.pcs[uid].sess !== d.sess) gDrop(uid);
+          else { g.pcs[uid].tile.querySelector("span").textContent = d.name || "বন্ধু"; return; }
+        }
+        if (me > uid) gOffer(uid, d.name, d.sess);
+      });
+    }));
+    g.unsubs.push(onSnapshot(query(collection(db, "gcalls", gid, "sig"), where("to", "==", me)), snap => {
+      snap.docChanges().forEach(ch => {
+        if (ch.type === "added" && g) g.chain = g.chain.then(() => gSignal(ch.doc.data()).catch(() => {}));
+      });
+    }));
+  } catch(e){
+    alert("গ্রুপ কল শুরু হয়নি: " + (e.name === "NotAllowedError" ? "মাইক/ক্যামেরার অনুমতি দিন" : (e.message || e.code)));
+    leaveGroup();
+  }
+}
+async function leaveGroup(){
+  const c = g; g = null;
+  $("gcall").hidden = true; $("gtiles").textContent = ""; $("gtiles").classList.remove("hasfocus");
+  $("gmute").classList.remove("off"); $("gcam").classList.remove("off");
+  gBan();
+  if (!c) return;
+  c.unsubs.forEach(u => u());
+  Object.values(c.pcs).forEach(p => { try { p.pc.close(); } catch(e){} });
+  if (c.stream) c.stream.getTracks().forEach(t => t.stop());
+  try {
+    if (c.joined){
+      await deleteDoc(doc(db, "gcalls", c.gid, "peers", auth.currentUser.uid));
+      if ((c.peerCount || 1) <= 1) await updateDoc(doc(db, "gcalls", c.gid), { status: "ended" });
+    } else if (c.starter) await updateDoc(doc(db, "gcalls", c.gid), { status: "ended" });
+  } catch(e){}
+}
+$("gbtn").onclick = () => { if (!g) startGroup(confirm("ভিডিও সহ গ্রুপ কল?\n(ঠিক আছে = ভিডিও, বাতিল = শুধু ভয়েস)")); };
+$("gban").onclick = () => { if (gInvite) joinGroup(gInvite.gid, gInvite.video, false); };
+$("ghang").onclick = leaveGroup;
+$("gmute").onclick = () => { const t = g && g.stream.getAudioTracks()[0]; if (t){ t.enabled = !t.enabled; $("gmute").classList.toggle("off", !t.enabled); } };
+$("gcam").onclick = () => { const t = g && g.stream.getVideoTracks()[0]; if (t){ t.enabled = !t.enabled; $("gcam").classList.toggle("off", !t.enabled); } };
 </script>
 <script>if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js"); }</script>
 </body>
