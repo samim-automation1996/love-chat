@@ -1,13 +1,25 @@
-const C = "love-chat-v1";
-self.addEventListener("install", e => { self.skipWaiting(); });
+// নতুন সংস্করণ আগে নেটওয়ার্ক থেকে আনে, না পেলে (অফলাইনে) জমানো কপি দেখায়
+self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim()));
+  e.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys.map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
 });
 self.addEventListener("fetch", e => {
-  if (e.request.method !== "GET") return;
-  if (new URL(e.request.url).origin !== location.origin) return;
+  const req = e.request;
+  if (req.method !== "GET") return;
+  const same = new URL(req.url).origin === location.origin;
   e.respondWith(
-    fetch(e.request).then(r => { const cp = r.clone(); caches.open(C).then(c => c.put(e.request, cp)); return r; })
-    .catch(() => caches.match(e.request))
+    fetch(req, same ? { cache: "no-cache" } : undefined)
+      .then(res => {
+        if (same && res.ok){
+          const copy = res.clone();
+          caches.open("lc").then(c => c.put(req, copy)).catch(() => {});
+        }
+        return res;
+      })
+      .catch(() => caches.match(req))
   );
 });
