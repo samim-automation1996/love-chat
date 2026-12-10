@@ -266,7 +266,7 @@ const ICE = { iceServers: [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.
 let pc = null, localStream = null, callId = null, unsubs = [], incoming = null, pending = [], isVideo = false;
 
 function showCall(name, text, video){
-  isVideo = video;
+  isVideo = video; $("rv").volume = video ? 1 : 0.7;
   $("call").classList.toggle("novid", !video);
   $("cam").hidden = !video; $("flip").hidden = !video;
   $("cname").textContent = name;
@@ -278,7 +278,7 @@ function showCall(name, text, video){
 async function setupPc(video){
   pc = new RTCPeerConnection(ICE);
   pending = [];
-  localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: video ? { facingMode: "user" } : false });
+  localStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: video ? { facingMode: "user" } : false });
   localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
   $("lv").srcObject = localStream;
   const rs = new MediaStream();
@@ -555,7 +555,7 @@ async function joinGroup(gid, video, starter){
   try {
     const ps = await getDocs(collection(db, "gcalls", gid, "peers"));
     if (ps.size >= MAXG && !ps.docs.some(x => x.id === me)) throw new Error("কল পূর্ণ (সর্বোচ্চ " + MAXG + " জন)");
-    g.stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: video ? { facingMode: "user" } : false });
+    g.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: video ? { facingMode: "user" } : false });
     $("gcall").hidden = false; $("gcam").hidden = !video;
     history.pushState({ call: 1 }, "");
     gTile(me, name, true).querySelector("video").srcObject = g.stream;
@@ -675,6 +675,31 @@ function openChat(id, c){
 }
 $("back").onclick = () => { if (unsub){ unsub(); unsub = null; } cur = null; $("chat").hidden = true; $("home").hidden = false; };
 $("hout").onclick = () => $("logout").onclick();
+
+/* ---------- রিংটোন (কল আসার সময় ও ডাকার সময়) ---------- */
+let ac = null, ringT = null;
+document.addEventListener("click", () => {
+  if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+  if (ac.state === "suspended") ac.resume();
+});
+function beep(){
+  if (!ac || ac.state !== "running") return;
+  const o = ac.createOscillator(), gn = ac.createGain(), t = ac.currentTime;
+  o.frequency.value = 480; o.connect(gn); gn.connect(ac.destination);
+  gn.gain.setValueAtTime(0.25, t); gn.gain.setValueAtTime(0, t + 0.4);
+  o.start(t); o.stop(t + 0.45);
+}
+function ring(on){
+  if (!on){ if (ringT){ clearInterval(ringT); ringT = null; } return; }
+  if (ringT) return;
+  const go = () => { beep(); if (navigator.vibrate) navigator.vibrate([400, 200, 400]); };
+  go(); ringT = setInterval(go, 2000);
+}
+const ringCheck = () => ring(!$("inc").hidden || (!$("call").hidden && $("cstat").textContent.includes("ডাকা")));
+const mo = new MutationObserver(ringCheck);
+mo.observe($("inc"), { attributes: true, attributeFilter: ["hidden"] });
+mo.observe($("call"), { attributes: true, attributeFilter: ["hidden"] });
+mo.observe($("cstat"), { childList: true, characterData: true, subtree: true });
 $("gmute").onclick = () => { const t = g && g.stream.getAudioTracks()[0]; if (t){ t.enabled = !t.enabled; $("gmute").classList.toggle("off", !t.enabled); } };
 $("gcam").onclick = () => { const t = g && g.stream.getVideoTracks()[0]; if (t){ t.enabled = !t.enabled; $("gcam").classList.toggle("off", !t.enabled); } };
 </script>
