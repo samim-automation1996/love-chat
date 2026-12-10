@@ -141,6 +141,7 @@ header button.hb.lo svg{fill:none;stroke:var(--accent);stroke-width:2;stroke-lin
     <video id="rv" autoplay playsinline></video>
     <video id="lv" autoplay playsinline muted></video>
     <div class="top"><div class="big">💕</div><h2 id="cname">কল</h2><p id="cstat">ডাকা হচ্ছে...</p></div>
+    <div style="position:relative;z-index:2;width:75%">🔈 <input id="vol" type="range" min="0" max="100" value="70" style="width:75%;vertical-align:middle;accent-color:#fff"> 🔊</div>
     <div class="ctl">
       <button id="mute" class="cb "><svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15c-.08-.49-.49-.85-.98-.85-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/><path class="sl" d="M4 4l16 16"/></svg><i>মিউট</i></button>
       <button id="cam" class="cb "><svg viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l3.29 3.29c.63.63 1.71.18 1.71-.71V7.91c0-.89-1.08-1.34-1.71-.71L17 10.5z"/><path class="sl" d="M4 4l16 16"/></svg><i>ক্যামেরা</i></button><button id="flip" class="cb "><svg viewBox="0 0 24 24" class="st"><path d="M4 12a8 8 0 0 1 13.5-5.8L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.5 5.8L4 15.5M4 20v-4.5h4.5"/></svg><i>ঘোরান</i></button>
@@ -266,7 +267,7 @@ const ICE = { iceServers: [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.
 let pc = null, localStream = null, callId = null, unsubs = [], incoming = null, pending = [], isVideo = false;
 
 function showCall(name, text, video){
-  isVideo = video; $("rv").volume = video ? 1 : 0.7;
+  isVideo = video; $("rv").volume = video ? 1 : 0.7; $("vol").value = video ? 100 : 70;
   $("call").classList.toggle("novid", !video);
   $("cam").hidden = !video; $("flip").hidden = !video;
   $("cname").textContent = name;
@@ -675,6 +676,7 @@ function openChat(id, c){
 }
 $("back").onclick = () => { if (unsub){ unsub(); unsub = null; } cur = null; $("chat").hidden = true; $("home").hidden = false; };
 $("hout").onclick = () => $("logout").onclick();
+$("vol").oninput = () => { $("rv").volume = $("vol").value / 100; };
 
 /* ---------- রিংটোন (কল আসার সময় ও ডাকার সময়) ---------- */
 let ac = null, ringT = null;
