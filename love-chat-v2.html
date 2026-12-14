@@ -11,6 +11,8 @@
 <style>
 :root{--bg:#fff1f5;--card:#fffafb;--text:#3b1626;--muted:#9b6b7e;--accent:#e11d6a;--them:#fde2ea}
 @media (prefers-color-scheme:dark){:root{--bg:#1a1018;--card:#231521;--text:#ffeef4;--muted:#d49ab3;--them:#3a2033}}
+:root[data-theme="dark"]{--bg:#1a1018;--card:#231521;--text:#ffeef4;--muted:#d49ab3;--them:#3a2033}
+:root[data-theme="light"]{--bg:#fff1f5;--card:#fffafb;--text:#3b1626;--muted:#9b6b7e;--them:#fde2ea}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--text);font-family:system-ui,"Noto Sans Bengali",sans-serif;display:flex;justify-content:center}
@@ -32,9 +34,14 @@ header button.out{width:auto;padding:0 12px;border-radius:12px;font-size:14px}
 .m.them{align-self:flex-start;background:var(--them);border-bottom-left-radius:4px}
 .m small{display:block;opacity:.65;font-size:11px;margin-top:2px}
 .m .n{font-size:12px;opacity:.8;margin-bottom:2px}
+.m img.pic{display:block;max-width:100%;max-height:280px;border-radius:12px;cursor:pointer;margin-bottom:4px}
 footer{display:flex;gap:8px;padding:10px;border-top:1px solid var(--them);padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
 footer input{flex:1;border-radius:22px}
 footer button{border-radius:22px;padding:0 16px}
+footer button.alt{padding:0 12px}
+#typ{padding:4px 14px;font-size:12px;color:var(--muted)}
+#imgv{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.93);display:flex;align-items:center;justify-content:center}
+#imgv img{max-width:100%;max-height:100%}
 .ov{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:60px 20px 40px;color:#fff;text-align:center;background:linear-gradient(160deg,#3b0a2a,#be185d 60%,#fb7185)}
 .ov .big{font-size:64px}
 .ov h2{margin:8px 0 4px}
@@ -46,12 +53,65 @@ footer button{border-radius:22px;padding:0 16px}
 #rv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
 #lv{position:absolute;top:20px;right:16px;width:96px;height:130px;object-fit:cover;border-radius:12px;z-index:3;background:#000;transform:scaleX(-1)}
 .ov .top{position:relative;z-index:2}
+.ctl .wide{width:auto;border-radius:30px;padding:0 22px;font-size:18px}
 .novid #rv,.novid #lv{display:none}
+/* iconv2 */
+.ctl svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}
+.ctl .sl{display:none}
+.ctl .off .sl{display:block}
+.ctl button.gl{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.ctl button.sq{border-radius:22px}
+.ctl button.gl.off{background:#fff}
+.ctl button.gl.off svg{stroke:#be185d}
+.ctl button.wide{height:64px;display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#ff5f6d,#e5484d);box-shadow:0 6px 18px rgba(229,72,77,.45)}
+.ctl button.wide svg{fill:#fff;stroke:none;width:26px;height:26px;margin:0}
+/* iconv3 */
+.ctl{gap:10px;padding:12px;border-radius:36px;background:rgba(0,0,0,.30);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.ctl button.cb{width:68px;height:76px;border-radius:26px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;background:rgba(255,255,255,.14);border:0;box-shadow:none}
+.ctl button.cb svg{width:28px;height:28px;margin:0;fill:#fff;stroke:none}
+.ctl button.cb svg.st{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ctl button.cb i{font-style:normal;font-size:11px;opacity:.92}
+.ctl button.cb .sl{display:none;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round}
+.ctl button.cb.off{background:#fff;color:#be185d}
+.ctl button.cb.off svg{fill:#be185d}
+.ctl button.cb.off .sl{display:block;stroke:#be185d}
+.ctl button.cb.red{background:linear-gradient(135deg,#ff5f6d,#e5484d)}
+.ctl button.cb.green{background:linear-gradient(135deg,#34d399,#16a34a)}
+/* hdr1 */
+header{gap:10px}
+header button.hb{width:42px;height:42px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;border:0;background:linear-gradient(135deg,#f43f7a,#e11d6a);box-shadow:0 4px 12px rgba(225,29,106,.35)}
+header button.hb svg{width:22px;height:22px;fill:#fff;stroke:none}
+header button.hb.lo{background:var(--them);box-shadow:none}
+header button.hb.lo svg{fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#home header{gap:6px}
+#home header b{font-size:16px;white-space:nowrap}
+#lv,#rv{cursor:pointer}
+.swap #lv{top:0;right:0;width:100%;height:100%;border-radius:0;z-index:0}
+.swap #rv{inset:auto;top:20px;right:16px;width:96px;height:130px;border-radius:12px;z-index:3;background:#000}
+#gban{border-radius:0;padding:10px;font-size:14px;background:var(--them);color:var(--text)}
+.gov{justify-content:flex-start!important;gap:10px;padding:20px 12px 24px}
+.gov h2{margin:0}
+#gtiles{flex:1;width:100%;min-height:0;overflow:auto;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:8px}
+.tile{position:relative;border-radius:16px;overflow:hidden;background:rgba(0,0,0,.35);min-height:120px;cursor:pointer}
+.tile video{width:100%;height:100%;object-fit:cover}
+.tile span{position:absolute;left:8px;bottom:6px;font-size:12px;background:rgba(0,0,0,.45);padding:2px 8px;border-radius:10px}
+#gtiles.hasfocus{grid-template-columns:1fr}
+#gtiles.hasfocus .tile:not(.focus){display:none}
+#uname:not([hidden]),#home:not([hidden]){display:flex}
+#back{font-size:20px;color:var(--accent)}
+#volw{position:absolute;left:12%;right:12%;bottom:170px;z-index:2;text-align:center;color:#fff}
+.ov .top,#volw,.ctl{transition:opacity .3s}
+#call.clean .top,#call.clean #volw,#call.clean .ctl{opacity:0;pointer-events:none}
+#call:not(.novid) .big{display:none}
+#call:not(.novid) .top{align-self:flex-start;text-align:left;margin-left:4px;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+#call:not(.novid) .top h2{font-size:20px;margin:0}
+#call:not(.novid) .top p{font-size:14px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div id="auth">
+  <div id="splash" style="margin:auto;font-size:56px">💞</div>
+  <div id="auth" hidden>
     <h1>💞 লাভ চ্যাট</h1>
     <input id="name" placeholder="আপনার নাম (নতুন অ্যাকাউন্টের জন্য)">
     <input id="email" type="email" placeholder="ইমেইল" autocomplete="email">
@@ -59,18 +119,43 @@ footer button{border-radius:22px;padding:0 16px}
     <div id="err"></div>
     <button id="login">লগইন</button>
     <button id="signup" class="alt">নতুন অ্যাকাউন্ট খুলুন</button>
+    <button id="ashare" class="alt">🔗 অ্যাপ শেয়ার করুন</button>
+    <p style="text-align:center;font-size:13px;margin:0"><a href="privacy.html" style="color:var(--muted)">গোপনীয়তা নীতি · गोपनीयता नीति · Privacy Policy</a></p>
   </div>
 
+  <button id="gban" class="alt" hidden></button>
+  <div id="uname" hidden style="padding:40px 24px;flex-direction:column;gap:12px;justify-content:center;height:100%">
+    <h1 style="text-align:center">নাম বেছে নিন</h1>
+    <input id="un" placeholder="ইউজারনেম (ইংরেজি ছোট অক্ষর, সংখ্যা, _)" autocapitalize="none">
+    <div id="uerr" style="color:#e5484d;text-align:center;min-height:18px"></div>
+    <button id="usave">সেভ করুন</button>
+  </div>
+  <div id="home" hidden style="height:100%;flex-direction:column">
+    <header><b>💞 আমার চ্যাট</b>
+      <button id="hshare" class="hb lo" aria-label="শেয়ার">🔗</button>
+      <button id="hname" class="hb lo" aria-label="নাম বদলান">✏️</button>
+      <button id="htheme" class="hb lo" aria-label="ডার্ক/লাইট">🌙</button>
+      <button id="hout" class="hb lo" aria-label="বের হই"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></header>
+    <div style="padding:10px;display:flex;flex-direction:column;gap:8px">
+      <input id="find" placeholder="বন্ধুর ইউজারনেম (গ্রুপে কমা দিয়ে একাধিক)" autocapitalize="none">
+      <button id="start">চ্যাট শুরু করুন</button>
+      <div id="herr" style="color:#e5484d;font-size:14px;min-height:16px"></div>
+    </div>
+    <div id="list" style="flex:1;overflow-y:auto"></div>
+  </div>
   <div id="chat" hidden style="display:flex;flex-direction:column;height:100%">
     <header>
-      <b>💞 আমাদের চ্যাট</b>
-      <button id="vcall" class="alt" aria-label="ভয়েস কল">📞</button>
-      <button id="ccall" class="alt" aria-label="ভিডিও কল">🎥</button>
-      <button id="logout" class="alt out">বের হই</button>
+      <button id="back" class="hb lo" aria-label="পেছনে">←</button><b id="ctitle">💞 চ্যাট</b>
+      <button id="vcall" class="hb" aria-label="ভয়েস কল" title="ভয়েস কল"><svg viewBox="0 0 24 24"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.92-6.8l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/></svg></button>
+      <button id="ccall" class="hb" aria-label="ভিডিও কল" title="ভিডিও কল"><svg viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l3.29 3.29c.63.63 1.71.18 1.71-.71V7.91c0-.89-1.08-1.34-1.71-.71L17 10.5z"/></svg></button>
+      <button id="gbtn" class="hb" aria-label="গ্রুপ কল" title="গ্রুপ কল"><svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg></button>
+      <button id="logout" class="hb lo" aria-label="বের হই" title="বের হই"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
     </header>
     <div id="msgs"></div>
+    <div id="typ" hidden>✍️ লিখছে...</div>
     <footer>
       <button id="heart" class="alt" aria-label="হার্ট">❤️</button>
+      <button id="pic" class="alt" aria-label="ছবি">📷</button><input id="file" type="file" accept="image/*" hidden>
       <input id="inp" placeholder="মিষ্টি কিছু লিখো..." autocomplete="off">
       <button id="send">পাঠান</button>
     </footer>
@@ -80,26 +165,39 @@ footer button{border-radius:22px;padding:0 16px}
     <video id="rv" autoplay playsinline></video>
     <video id="lv" autoplay playsinline muted></video>
     <div class="top"><div class="big">💕</div><h2 id="cname">কল</h2><p id="cstat">ডাকা হচ্ছে...</p></div>
+    <div id="volw">🔈 <input id="vol" type="range" min="0" max="100" value="70" style="width:75%;vertical-align:middle;accent-color:#fff"> 🔊</div>
     <div class="ctl">
-      <button id="mute" aria-label="মাইক">🎤</button>
-      <button id="cam" aria-label="ক্যামেরা">📷</button>
-      <button id="hang" class="red" aria-label="কল কাটুন">📵</button>
+      <button id="mute" class="cb "><svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15c-.08-.49-.49-.85-.98-.85-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/><path class="sl" d="M4 4l16 16"/></svg><i>মিউট</i></button>
+      <button id="cam" class="cb "><svg viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l3.29 3.29c.63.63 1.71.18 1.71-.71V7.91c0-.89-1.08-1.34-1.71-.71L17 10.5z"/><path class="sl" d="M4 4l16 16"/></svg><i>ক্যামেরা</i></button><button id="flip" class="cb "><svg viewBox="0 0 24 24" class="st"><path d="M4 12a8 8 0 0 1 13.5-5.8L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.5 5.8L4 15.5M4 20v-4.5h4.5"/></svg><i>ঘোরান</i></button>
+      <button id="hang" class="cb red"><svg viewBox="0 0 24 24"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08c-.18-.17-.29-.42-.29-.7 0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28-.79-.73-1.68-1.36-2.66-1.85-.33-.16-.56-.51-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg><i>কাটুন</i></button>
+    </div>
+  </div>
+
+  <div id="gcall" class="ov gov" hidden>
+    <div><h2>👥 গ্রুপ কল</h2><p id="gstat"></p></div>
+    <div id="gtiles"></div>
+    <div class="ctl">
+      <button id="gmute" class="cb"></button>
+      <button id="gcam" class="cb"></button>
+      <button id="ghang" class="cb red"></button>
     </div>
   </div>
 
   <div id="inc" class="ov" hidden>
     <div class="top"><div class="big">📞</div><h2 id="iname">কল আসছে</h2><p id="itype">ভয়েস কল</p></div>
     <div class="ctl">
-      <button id="decl" class="red" aria-label="কাটুন">📵</button>
-      <button id="acc" class="green" aria-label="ধরুন">📞</button>
+      <button id="decl" class="cb red"><svg viewBox="0 0 24 24"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08c-.18-.17-.29-.42-.29-.7 0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28-.79-.73-1.68-1.36-2.66-1.85-.33-.16-.56-.51-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg><i>কাটুন</i></button>
+      <button id="acc" class="cb green"><svg viewBox="0 0 24 24"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.92-6.8l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/></svg><i>ধরুন</i></button>
     </div>
   </div>
+
+  <div id="imgv" hidden><img alt=""></div>
 </div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, addDoc, doc, setDoc, updateDoc, query, orderBy, limit, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, doc, setDoc, updateDoc, getDoc, deleteDoc, getDocs, where, query, orderBy, limit, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCQbvpgjU2mxsaDhJWnYErGg2KKf__JSZ4",
@@ -114,7 +212,47 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 const $ = id => document.getElementById(id);
-let unsub = null, unsubCalls = null;
+let unsub = null, unsubCalls = null, unsubG = null;
+let unsubMeta = null, seenMap = {}, typMap = {}, lastDocs = [], firstRender = true;
+
+/* লগইন যেন ফোনে স্থায়ীভাবে থাকে */
+setPersistence(auth, browserLocalPersistence).catch(() => {});
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+try { $("email").value = localStorage.getItem("lc_email") || ""; } catch(e){}
+
+/* থিম (ডার্ক/লাইট) */
+function applyTheme(t){ document.documentElement.setAttribute("data-theme", t); }
+try { const t = localStorage.getItem("lc_theme"); if (t) applyTheme(t); } catch(e){}
+$("htheme").onclick = () => {
+  const now = document.documentElement.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light");
+  const nx = now === "dark" ? "light" : "dark";
+  applyTheme(nx);
+  try { localStorage.setItem("lc_theme", nx); } catch(e){}
+};
+
+/* অ্যাপ শেয়ার */
+async function shareApp(){
+  const url = location.origin + location.pathname.replace(/index\.html$/, "");
+  try {
+    if (navigator.share){ await navigator.share({ title: "লাভ চ্যাট", text: "💞 লাভ চ্যাট অ্যাপে আমার সাথে চ্যাট করো", url }); return; }
+  } catch(e){ if (e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(url); alert("লিংক কপি হয়েছে:\n" + url); }
+  catch(e){ prompt("এই লিংক কপি করে পাঠান:", url); }
+}
+$("hshare").onclick = shareApp;
+$("ashare").onclick = shareApp;
+
+/* নাম বদলানো */
+$("hname").onclick = async () => {
+  const u = auth.currentUser; if (!u) return;
+  const n = (prompt("আপনার নাম লিখুন", u.displayName || "") || "").trim();
+  if (!n) return;
+  try {
+    await updateProfile(u, { displayName: n });
+    await updateDoc(doc(db, "users", u.uid), { name: n });
+    alert("নাম বদলানো হয়েছে");
+  } catch(e){ alert("নাম বদলানো যায়নি: " + (e.code || e.message)); }
+};
 
 function showErr(e){
   const map = {
@@ -129,63 +267,163 @@ function showErr(e){
 
 $("login").onclick = async () => {
   $("err").textContent = "";
-  try { await signInWithEmailAndPassword(auth, $("email").value.trim(), $("pass").value); }
+  try {
+    await setPersistence(auth, browserLocalPersistence).catch(() => {});
+    await signInWithEmailAndPassword(auth, $("email").value.trim(), $("pass").value);
+    try { localStorage.setItem("lc_email", $("email").value.trim()); } catch(e){}
+  }
   catch(e){ showErr(e); }
 };
 $("signup").onclick = async () => {
   $("err").textContent = "";
   try {
+    await setPersistence(auth, browserLocalPersistence).catch(() => {});
     const c = await createUserWithEmailAndPassword(auth, $("email").value.trim(), $("pass").value);
     await updateProfile(c.user, { displayName: $("name").value.trim() || $("email").value.split("@")[0] });
+    try { localStorage.setItem("lc_email", $("email").value.trim()); } catch(e){}
   } catch(e){ showErr(e); }
 };
-$("logout").onclick = () => signOut(auth);
+$("logout").onclick = () => { if (confirm("বের হবেন?")) leaveGroup().finally(() => signOut(auth)); };
 
 function render(docs, uid){
   const box = $("msgs");
+  const near = firstRender || (box.scrollHeight - box.scrollTop - box.clientHeight < 140);
+  firstRender = false;
   box.textContent = "";
   docs.forEach(d => {
     const x = d.data({ serverTimestamps: "estimate" });
+    const mine = x.uid === uid;
     const el = document.createElement("div");
-    el.className = "m " + (x.uid === uid ? "me" : "them");
-    if (x.uid !== uid){
+    el.className = "m " + (mine ? "me" : "them");
+    if (!mine){
       const n = document.createElement("div");
       n.className = "n"; n.textContent = x.name || "";
       el.appendChild(n);
     }
-    el.appendChild(document.createTextNode(x.text));
+    if (x.img){
+      const im = document.createElement("img");
+      im.className = "pic";
+      im.onload = () => { if (near) box.scrollTop = box.scrollHeight; };
+      im.src = x.img;
+      im.onclick = () => { $("imgv").querySelector("img").src = x.img; $("imgv").hidden = false; };
+      el.appendChild(im);
+    }
+    if (x.text) el.appendChild(document.createTextNode(x.text));
     const s = document.createElement("small");
-    s.textContent = x.createdAt ? x.createdAt.toDate().toLocaleTimeString("bn-BD", { hour: "numeric", minute: "2-digit" }) : "";
+    let tt = x.createdAt ? x.createdAt.toDate().toLocaleTimeString("bn-BD", { hour: "numeric", minute: "2-digit" }) : "";
+    if (mine && x.createdAt){
+      const t = x.createdAt.toMillis();
+      const seen = Object.keys(seenMap).some(k => k !== uid && seenMap[k] >= t);
+      tt += seen ? "  ✓✓ দেখেছে" : "  ✓";
+    }
+    s.textContent = tt;
     el.appendChild(s);
     box.appendChild(el);
   });
-  box.scrollTop = box.scrollHeight;
+  if (near) box.scrollTop = box.scrollHeight;
 }
+function renderNow(){ const u = auth.currentUser; if (u) render(lastDocs, u.uid); }
+$("imgv").onclick = () => { $("imgv").hidden = true; };
 
 onAuthStateChanged(auth, user => {
+  $("splash").hidden = true;
   if (unsub){ unsub(); unsub = null; }
+  if (unsubMeta){ unsubMeta(); unsubMeta = null; }
   if (unsubCalls){ unsubCalls(); unsubCalls = null; }
+  if (unsubG){ unsubG(); unsubG = null; }
   if (user){
-    $("auth").hidden = true; $("chat").hidden = false;
-    const q = query(collection(db, "messages"), orderBy("createdAt"), limit(200));
-    unsub = onSnapshot(q, snap => render(snap.docs, user.uid), e => { alert("মেসেজ আনতে সমস্যা: " + e.code); });
-    watchIncoming(user.uid);
+    $("auth").hidden = true;
+    boot(user);
+    
+    watchIncoming(user.uid); watchGroups();
   } else {
-    $("auth").hidden = false; $("chat").hidden = true;
+    $("auth").hidden = false; $("chat").hidden = true; $("home").hidden = true; $("uname").hidden = true; cur = null; if (unsubChats){ unsubChats(); unsubChats = null; } leaveGroup();
     endLocal();
   }
 });
 
 async function sendText(t){
   const u = auth.currentUser;
-  if (!u || !t) return;
+  if (!u || !t || !cur) return;
   try {
-    await addDoc(collection(db, "messages"), { text: t, uid: u.uid, name: u.displayName || "", createdAt: serverTimestamp() });
+    await addDoc(collection(db, "chats", cur.id, "messages"), { text: t, uid: u.uid, name: u.displayName || "", createdAt: serverTimestamp() });
+    updateDoc(doc(db, "chats", cur.id), { last: t.slice(0, 40), upd: serverTimestamp(), ["typing." + u.uid]: 0 }).catch(() => {});
   } catch(e){ alert("পাঠানো যায়নি: " + e.code); }
 }
 $("send").onclick = () => { const t = $("inp").value.trim(); $("inp").value = ""; sendText(t); };
 $("inp").addEventListener("keydown", e => { if (e.key === "Enter") $("send").click(); });
 $("heart").onclick = () => sendText("❤️");
+
+/* ---------- ছবি পাঠানো (ফোনেই ছোট করে Firestore-এ) ---------- */
+function shrink(file, max, q){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      const s = Math.min(1, max / Math.max(im.width, im.height));
+      const w = Math.round(im.width * s), h = Math.round(im.height * s);
+      const c = document.createElement("canvas"); c.width = w; c.height = h;
+      c.getContext("2d").drawImage(im, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      res(c.toDataURL("image/jpeg", q));
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); rej(new Error("ছবি পড়া যায়নি")); };
+    im.src = url;
+  });
+}
+$("pic").onclick = () => $("file").click();
+$("file").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  const u = auth.currentUser;
+  if (!f || !u || !cur) return;
+  try {
+    let d = await shrink(f, 800, 0.7);
+    if (d.length > 700000) d = await shrink(f, 500, 0.6);
+    await addDoc(collection(db, "chats", cur.id, "messages"), { text: "", img: d, uid: u.uid, name: u.displayName || "", createdAt: serverTimestamp() });
+    updateDoc(doc(db, "chats", cur.id), { last: "📷 ছবি", upd: serverTimestamp(), ["typing." + u.uid]: 0 }).catch(() => {});
+  } catch(err){ alert("ছবি পাঠানো যায়নি: " + (err.code || err.message)); }
+};
+
+/* ---------- দেখা হয়েছে (seen) ও লিখছে (typing) ---------- */
+let seenTm = null;
+function markSeen(){
+  if (!cur || document.hidden) return;
+  clearTimeout(seenTm);
+  seenTm = setTimeout(() => {
+    if (!cur || document.hidden || !auth.currentUser) return;
+    updateDoc(doc(db, "chats", cur.id), { ["seen." + auth.currentUser.uid]: serverTimestamp() }).catch(() => {});
+  }, 500);
+}
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && cur){
+    const l = lastDocs[lastDocs.length - 1];
+    if (l && auth.currentUser && l.data().uid !== auth.currentUser.uid) markSeen();
+  }
+});
+let typT = 0, typTm = null;
+$("inp").addEventListener("input", () => {
+  if (!cur || !auth.currentUser) return;
+  const n = Date.now(); if (n - typT < 2500) return; typT = n;
+  updateDoc(doc(db, "chats", cur.id), { ["typing." + auth.currentUser.uid]: n }).catch(() => {});
+});
+function showTyping(){
+  const me = auth.currentUser && auth.currentUser.uid, now = Date.now();
+  const on = Object.keys(typMap).some(k => k !== me && typeof typMap[k] === "number" && Math.abs(now - typMap[k]) < 6000);
+  $("typ").hidden = !on;
+  clearTimeout(typTm);
+  if (on) typTm = setTimeout(showTyping, 1500);
+}
+
+/* ---------- নোটিফিকেশন (অ্যাপ ব্যাকগ্রাউন্ডে থাকলে) ---------- */
+function askNotif(){
+  if (!("Notification" in window) || Notification.permission !== "default") return;
+  document.addEventListener("click", () => { try { Notification.requestPermission(); } catch(e){} }, { once: true });
+}
+function notify(title, body){
+  try {
+    if (!("Notification" in window) || Notification.permission !== "granted" || !document.hidden) return;
+    if (navigator.serviceWorker) navigator.serviceWorker.ready.then(r => r.showNotification(title, { body, icon: "icon-192.png", tag: "lc-msg", renotify: true, vibrate: [200, 100, 200] })).catch(() => {});
+  } catch(e){}
+}
 
 /* ---------- ভয়েস ও ভিডিও কল (WebRTC) ---------- */
 // কিছু মোবাইল নেটওয়ার্কে সরাসরি সংযোগ হয় না। তখন এখানে TURN সার্ভার যোগ করতে হবে।
@@ -193,18 +431,19 @@ const ICE = { iceServers: [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.
 let pc = null, localStream = null, callId = null, unsubs = [], incoming = null, pending = [], isVideo = false;
 
 function showCall(name, text, video){
-  isVideo = video;
+  isVideo = video; $("rv").volume = video ? 1 : 0.7; $("vol").value = video ? 100 : 70;
   $("call").classList.toggle("novid", !video);
-  $("cam").hidden = !video;
+  $("cam").hidden = !video; $("flip").hidden = !video;
   $("cname").textContent = name;
   $("cstat").textContent = text;
   $("call").hidden = false;
+  history.pushState({ call: 1 }, ""); /* callbackguard */
 }
 
 async function setupPc(video){
   pc = new RTCPeerConnection(ICE);
   pending = [];
-  localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: video ? { facingMode: "user" } : false });
+  localStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: video ? { facingMode: "user" } : false });
   localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
   $("lv").srcObject = localStream;
   const rs = new MediaStream();
@@ -215,7 +454,7 @@ async function setupPc(video){
   };
   pc.onconnectionstatechange = () => {
     if (!pc) return;
-    if (pc.connectionState === "connected") $("cstat").textContent = "সংযুক্ত ✅";
+    if (pc.connectionState === "connected") startTimer();
     if (pc.connectionState === "failed") $("cstat").textContent = "সংযোগ হয়নি (নেটওয়ার্ক সমস্যা)";
   };
 }
@@ -251,7 +490,7 @@ async function startCall(video){
     await setupPc(video);
     const offer = await pc.createOffer();
     await pc.setLocalDescription(offer);
-    await setDoc(ref, { video, from: auth.currentUser.uid, name: auth.currentUser.displayName || "", offer: { type: offer.type, sdp: offer.sdp }, status: "ringing", ts: serverTimestamp() });
+    await setDoc(ref, { video, from: auth.currentUser.uid, name: auth.currentUser.displayName || "", offer: { type: offer.type, sdp: offer.sdp }, status: "ringing", to: cur.other, ts: serverTimestamp() });
     listenCall(ref, true);
   } catch(e){
     alert("কল শুরু হয়নি: " + (e.name || e.code || e.message) + " (মাইক/ক্যামেরার অনুমতি দিয়েছেন?)");
@@ -260,10 +499,11 @@ async function startCall(video){
 }
 
 function watchIncoming(uid){
-  const q = query(collection(db, "calls"), orderBy("ts", "desc"), limit(1));
+  const q = query(collection(db, "calls"), where("to", "==", uid), where("status", "==", "ringing"));
   unsubCalls = onSnapshot(q, s => {
     const dd = s.docs[0];
-    if (!dd) return;
+    s.docs.forEach(x => { const t = x.data({ serverTimestamps: "estimate" }).ts; if (t && Date.now() - t.toMillis() > 45000) updateDoc(x.ref, { status: "missed" }).catch(() => {}); });
+    if (!dd){ if (incoming){ incoming = null; $("inc").hidden = true; } return; }
     const d = dd.data({ serverTimestamps: "estimate" });
     if (d.status === "ringing" && d.from !== uid && !pc && d.ts && Date.now() - d.ts.toMillis() < 45000){
       incoming = { ref: dd.ref, d };
@@ -307,25 +547,374 @@ $("hang").onclick = () => {
 $("mute").onclick = () => {
   if (!localStream) return;
   const t = localStream.getAudioTracks()[0];
-  if (t){ t.enabled = !t.enabled; $("mute").textContent = t.enabled ? "🎤" : "🔇"; }
+  if (t){ t.enabled = !t.enabled; $("mute").classList.toggle("off", !t.enabled); }
 };
 $("cam").onclick = () => {
   if (!localStream) return;
   const t = localStream.getVideoTracks()[0];
-  if (t){ t.enabled = !t.enabled; $("cam").textContent = t.enabled ? "📷" : "🚫"; }
+  if (t){ t.enabled = !t.enabled; $("cam").classList.toggle("off", !t.enabled); }
 };
+let tInt = null, tStart = 0;
+function startTimer(){
+  if (tInt) return;
+  tStart = Date.now();
+  const tick = () => {
+    const t = Math.floor((Date.now() - tStart) / 1000);
+    const m = String(Math.floor(t / 60)).padStart(2, "0"), x = String(t % 60).padStart(2, "0");
+    $("cstat").textContent = "সংযুক্ত ✅  " + m + ":" + x;
+  };
+  tick();
+  tInt = setInterval(tick, 1000);
+}
 function endLocal(){
+  $("call").classList.remove("swap"); facing = "user"; $("lv").style.transform = "scaleX(-1)";
+  if (tInt){ clearInterval(tInt); tInt = null; }
   unsubs.forEach(u => u()); unsubs = [];
   if (pc){ try { pc.close(); } catch(e){} pc = null; }
   if (localStream){ localStream.getTracks().forEach(t => t.stop()); localStream = null; }
   callId = null; pending = [];
   $("rv").srcObject = null; $("lv").srcObject = null;
-  $("mute").textContent = "🎤"; $("cam").textContent = "📷";
+  $("mute").classList.remove("off"); $("cam").classList.remove("off");
   $("call").hidden = true;
 }
+window.addEventListener("popstate", () => {
+  if (!$("call").hidden || !$("gcall").hidden){
+    history.pushState({ call: 1 }, "");
+    $("cstat").textContent = "কল কাটতে লাল 'কল কাটুন' বাটন চাপুন";
+  }
+});
+let facing = "user";
+async function getCam(f){
+  const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: f } } });
+  return st.getVideoTracks()[0];
+}
+$("flip").onclick = async () => {
+  if (!pc || !localStream || !isVideo) return;
+  const next = facing === "user" ? "environment" : "user";
+  const old = localStream.getVideoTracks()[0];
+  if (old) old.stop();
+  let nt;
+  try { nt = await getCam(next); facing = next; }
+  catch(e){
+    try { nt = await getCam(facing); }
+    catch(e2){ alert("ক্যামেরা বদলানো যায়নি"); return; }
+  }
+  const sender = pc.getSenders().find(x => x.track && x.track.kind === "video");
+  if (sender) await sender.replaceTrack(nt);
+  if (old) localStream.removeTrack(old);
+  localStream.addTrack(nt);
+  $("lv").srcObject = localStream;
+  $("lv").style.transform = facing === "user" ? "scaleX(-1)" : "none";
+  $("cam").classList.remove("off");
+};
 $("vcall").onclick = () => startCall(false);
 $("ccall").onclick = () => startCall(true);
+
+/* ছোট ভিডিওতে ট্যাপ করলে বড়-ছোট বদল */
+$("lv").onclick = () => $("call").classList.add("swap");
+$("rv").onclick = () => $("call").classList.remove("swap");
+
+/* ---------- গ্রুপ কল (সর্বোচ্চ ৪ জন) ---------- */
+const MAXG = 4;
+let g = null, gInvite = null, gLast = null;
+["mute", "cam", "hang"].forEach(k => { $("g" + k).innerHTML = $(k).innerHTML; });
+
+function gBan(){
+  const b = $("gban");
+  if (gLast && !g){
+    gInvite = gLast;
+    b.textContent = "👥 " + gLast.name + " গ্রুপ " + (gLast.video ? "ভিডিও" : "ভয়েস") + " কলে আছে — যোগ দিন";
+    b.hidden = false;
+  } else { gInvite = null; b.hidden = true; }
+}
+function watchGroups(){
+  const q = query(collection(db, "gcalls"), where("members", "array-contains", auth.currentUser.uid));
+  unsubG = onSnapshot(q, s => {
+    gLast = null; const tm = x => (x.data({ serverTimestamps: "estimate" }).ts || { toMillis: () => 0 }).toMillis(); const dd = [...s.docs].filter(x => x.data().status === "open").sort((a, b) => tm(b) - tm(a))[0];
+    if (dd){
+      const d = dd.data({ serverTimestamps: "estimate" });
+      if (d.status === "open" && d.ts && Date.now() - d.ts.toMillis() < 3 * 3600 * 1000) gLast = { gid: dd.id, video: d.video, name: d.name || "কেউ" };
+    }
+    gBan();
+  }, () => {});
+}
+function gTile(uid, name, mine){
+  const t = document.createElement("div"), v = document.createElement("video"), n = document.createElement("span");
+  t.className = "tile"; t.id = "t_" + uid;
+  v.autoplay = true; v.playsInline = true;
+  if (mine){ v.muted = true; v.style.transform = "scaleX(-1)"; }
+  n.textContent = mine ? "আমি" : (name || "বন্ধু");
+  t.append(v, n);
+  t.onclick = () => {
+    const on = !t.classList.contains("focus");
+    document.querySelectorAll("#gtiles .tile").forEach(x => x.classList.remove("focus"));
+    t.classList.toggle("focus", on);
+    $("gtiles").classList.toggle("hasfocus", on);
+  };
+  $("gtiles").appendChild(t);
+  return t;
+}
+function gSend(to, toSess, kind, data){
+  if (!g) return;
+  return addDoc(collection(db, "gcalls", g.gid, "sig"), { from: auth.currentUser.uid, fromSess: g.sess, to, toSess, kind, data: JSON.stringify(data) }).catch(() => {});
+}
+function gMake(uid, name, sess){
+  const c = new RTCPeerConnection(ICE);
+  const p = { pc: c, pending: [], sess, tile: gTile(uid, name, false) };
+  g.pcs[uid] = p;
+  g.stream.getTracks().forEach(t => c.addTrack(t, g.stream));
+  c.ontrack = e => { p.tile.querySelector("video").srcObject = e.streams[0]; };
+  c.onicecandidate = e => { if (e.candidate) gSend(uid, sess, "cand", e.candidate); };
+  return p;
+}
+function gDrop(uid){
+  const p = g && g.pcs[uid]; if (!p) return;
+  try { p.pc.close(); } catch(e){}
+  p.tile.remove(); delete g.pcs[uid];
+  if (!$("gtiles").querySelector(".focus")) $("gtiles").classList.remove("hasfocus");
+}
+async function gOffer(uid, name, sess){
+  if (!g || g.pcs[uid]) return;
+  try {
+    const p = gMake(uid, name, sess);
+    const o = await p.pc.createOffer();
+    await p.pc.setLocalDescription(o);
+    gSend(uid, sess, "offer", { type: o.type, sdp: o.sdp });
+  } catch(e){}
+}
+async function gSignal(x){
+  if (!g || x.to !== auth.currentUser.uid || x.toSess !== g.sess) return;
+  const d = JSON.parse(x.data); let p = g.pcs[x.from];
+  if (x.kind === "offer"){
+    if (p) gDrop(x.from);
+    p = gMake(x.from, g.names[x.from], x.fromSess);
+    await p.pc.setRemoteDescription(d);
+    (g.early[x.from] || []).filter(e => e.s === x.fromSess).forEach(e => p.pc.addIceCandidate(e.c).catch(() => {}));
+    delete g.early[x.from];
+    const a = await p.pc.createAnswer();
+    await p.pc.setLocalDescription(a);
+    gSend(x.from, x.fromSess, "answer", { type: a.type, sdp: a.sdp });
+  } else if (x.kind === "answer"){
+    if (!p || p.sess !== x.fromSess) return;
+    await p.pc.setRemoteDescription(d);
+    p.pending.forEach(c => p.pc.addIceCandidate(c).catch(() => {})); p.pending = [];
+  } else if (x.kind === "cand"){
+    if (p && p.sess === x.fromSess){
+      if (p.pc.remoteDescription) p.pc.addIceCandidate(d).catch(() => {}); else p.pending.push(d);
+    } else (g.early[x.from] = g.early[x.from] || []).push({ s: x.fromSess, c: d });
+  }
+}
+async function startGroup(video){
+  if (g || pc) return;
+  try {
+    const ref = doc(collection(db, "gcalls"));
+    await setDoc(ref, { video, from: auth.currentUser.uid, name: auth.currentUser.displayName || "", status: "open", members: cur.members, chat: cur.id, ts: serverTimestamp() });
+    joinGroup(ref.id, video, true);
+  } catch(e){ alert("গ্রুপ কল শুরু হয়নি: " + (e.code || e.message)); }
+}
+async function joinGroup(gid, video, starter){
+  if (g || pc) return;
+  const me = auth.currentUser.uid, name = auth.currentUser.displayName || "";
+  g = { gid, video, starter, sess: Math.random().toString(36).slice(2, 10), pcs: {}, names: {}, early: {}, chain: Promise.resolve(), unsubs: [] };
+  gBan();
+  try {
+    const ps = await getDocs(collection(db, "gcalls", gid, "peers"));
+    if (ps.size >= MAXG && !ps.docs.some(x => x.id === me)) throw new Error("কল পূর্ণ (সর্বোচ্চ " + MAXG + " জন)");
+    g.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: video ? { facingMode: "user" } : false });
+    $("gcall").hidden = false; $("gcam").hidden = !video;
+    history.pushState({ call: 1 }, "");
+    gTile(me, name, true).querySelector("video").srcObject = g.stream;
+    await setDoc(doc(db, "gcalls", gid, "peers", me), { name, sess: g.sess, joined: serverTimestamp() });
+    g.joined = true;
+    g.unsubs.push(onSnapshot(collection(db, "gcalls", gid, "peers"), snap => {
+      if (!g) return;
+      g.peerCount = snap.size;
+      $("gstat").textContent = snap.size + " জন কলে আছেন";
+      snap.docChanges().forEach(ch => {
+        const uid = ch.doc.id; if (uid === me) return;
+        const d = ch.doc.data();
+        if (ch.type === "removed"){ gDrop(uid); return; }
+        g.names[uid] = d.name;
+        if (g.pcs[uid]){
+          if (g.pcs[uid].sess !== d.sess) gDrop(uid);
+          else { g.pcs[uid].tile.querySelector("span").textContent = d.name || "বন্ধু"; return; }
+        }
+        if (me > uid) gOffer(uid, d.name, d.sess);
+      });
+    }));
+    g.unsubs.push(onSnapshot(query(collection(db, "gcalls", gid, "sig"), where("to", "==", me)), snap => {
+      snap.docChanges().forEach(ch => {
+        if (ch.type === "added" && g) g.chain = g.chain.then(() => gSignal(ch.doc.data()).catch(() => {}));
+      });
+    }));
+  } catch(e){
+    alert("গ্রুপ কল শুরু হয়নি: " + (e.name === "NotAllowedError" ? "মাইক/ক্যামেরার অনুমতি দিন" : (e.message || e.code)));
+    leaveGroup();
+  }
+}
+async function leaveGroup(){
+  const c = g; g = null;
+  $("gcall").hidden = true; $("gtiles").textContent = ""; $("gtiles").classList.remove("hasfocus");
+  $("gmute").classList.remove("off"); $("gcam").classList.remove("off");
+  gBan();
+  if (!c) return;
+  c.unsubs.forEach(u => u());
+  Object.values(c.pcs).forEach(p => { try { p.pc.close(); } catch(e){} });
+  if (c.stream) c.stream.getTracks().forEach(t => t.stop());
+  try {
+    if (c.joined){
+      await deleteDoc(doc(db, "gcalls", c.gid, "peers", auth.currentUser.uid));
+      if ((c.peerCount || 1) <= 1) await updateDoc(doc(db, "gcalls", c.gid), { status: "ended" });
+    } else if (c.starter) await updateDoc(doc(db, "gcalls", c.gid), { status: "ended" });
+  } catch(e){}
+}
+$("gbtn").onclick = () => { if (!g && cur) startGroup(confirm("ভিডিও সহ গ্রুপ কল?\n(ঠিক আছে = ভিডিও, বাতিল = শুধু ভয়েস)")); };
+$("gban").onclick = () => { if (gInvite) joinGroup(gInvite.gid, gInvite.video, false); };
+$("ghang").onclick = leaveGroup;
+
+/* ---------- ইউজারনেম ও ব্যক্তিগত চ্যাট ---------- */
+let cur = null, unsubChats = null, myName = "";
+const chatTitle = (c, uid) => c.title || Object.entries(c.names || {}).filter(([k]) => k !== uid).map(([, v]) => "@" + v).join(", ");
+async function boot(user){
+  $("home").hidden = true; $("chat").hidden = true; $("uname").hidden = true;
+  try {
+    const u = await getDoc(doc(db, "users", user.uid));
+    if (!u.exists()){ $("uname").hidden = false; return; }
+    myName = u.data().username;
+    showHome(user);
+  } catch(e){ alert("তথ্য আনতে সমস্যা: " + (e.code || e.message)); }
+}
+$("usave").onclick = async () => {
+  const n = $("un").value.trim().toLowerCase(), u = auth.currentUser;
+  if (!/^[a-z0-9_]{3,20}$/.test(n)){ $("uerr").textContent = "৩-২০টি ইংরেজি ছোট অক্ষর, সংখ্যা বা _ দিন"; return; }
+  try {
+    await setDoc(doc(db, "usernames", n), { uid: u.uid });
+    await setDoc(doc(db, "users", u.uid), { username: n, name: u.displayName || n });
+    boot(u);
+  } catch(e){ $("uerr").textContent = "এই নাম নেওয়া আছে, অন্যটা দিন"; }
+};
+function showHome(user){
+  $("home").hidden = false;
+  askNotif();
+  if (unsubChats) unsubChats();
+  const tm = x => (x.data({ serverTimestamps: "estimate" }).upd || { toMillis: () => 0 }).toMillis();
+  unsubChats = onSnapshot(query(collection(db, "chats"), where("members", "array-contains", user.uid)), s => {
+    const box = $("list"); box.textContent = "";
+    [...s.docs].sort((a, b) => tm(b) - tm(a)).forEach(d => {
+      const c = d.data(), b = document.createElement("button");
+      b.className = "alt"; b.style.cssText = "width:100%;text-align:left;border-radius:0;border-bottom:1px solid var(--them)";
+      b.textContent = chatTitle(c, user.uid) + (c.last ? " — " + c.last : "");
+      b.onclick = () => openChat(d.id, c);
+      box.appendChild(b);
+    });
+  }, () => {});
+}
+$("start").onclick = async () => {
+  const me = auth.currentUser, list = [...new Set($("find").value.toLowerCase().split(",").map(x => x.trim().replace(/^@/, "")).filter(Boolean))];
+  $("herr").textContent = "";
+  if (!list.length) return;
+  try {
+    const members = [me.uid], names = { [me.uid]: myName };
+    for (const n of list){
+      if (n === myName) continue;
+      const r = await getDoc(doc(db, "usernames", n));
+      if (!r.exists()) throw new Error("'" + n + "' নামে কেউ নেই");
+      members.push(r.data().uid); names[r.data().uid] = n;
+    }
+    if (members.length < 2) throw new Error("অন্য কারও নাম দিন");
+    const id = members.length === 2 ? [...members].sort().join("_") : doc(collection(db, "chats")).id;
+    const c = { members, names, upd: serverTimestamp() };
+    if (members.length > 2) c.title = "👥 " + Object.values(names).map(x => "@" + x).join(", ");
+    await setDoc(doc(db, "chats", id), c, { merge: true });
+    $("find").value = "";
+    openChat(id, c);
+  } catch(e){ $("herr").textContent = e.message; }
+};
+function openChat(id, c){
+  const me = auth.currentUser.uid, two = c.members.length === 2;
+  cur = { id, members: c.members, other: two ? c.members.find(x => x !== me) : null };
+  $("ctitle").textContent = chatTitle(c, me);
+  $("vcall").hidden = $("ccall").hidden = !two;
+  $("home").hidden = true; $("chat").hidden = false;
+  if (unsub) unsub();
+  if (unsubMeta) unsubMeta();
+  seenMap = {}; typMap = {}; lastDocs = []; firstRender = true; $("typ").hidden = true;
+  let first = true;
+  unsub = onSnapshot(query(collection(db, "chats", id, "messages"), orderBy("createdAt", "desc"), limit(100)), snap => {
+    lastDocs = snap.docs.slice().reverse();
+    if (!first) snap.docChanges().forEach(ch => {
+      if (ch.type !== "added") return;
+      const x = ch.doc.data();
+      if (x.uid !== me) notify(x.name || "নতুন মেসেজ", x.img ? "📷 ছবি" : (x.text || ""));
+    });
+    first = false;
+    renderNow();
+    const l = lastDocs[lastDocs.length - 1];
+    if (l && l.data().uid !== me) markSeen();
+  }, e => alert("মেসেজ আনতে সমস্যা: " + e.code));
+  unsubMeta = onSnapshot(doc(db, "chats", id), s => {
+    const d = s.data({ serverTimestamps: "estimate" });
+    if (!d) return;
+    const sm = {};
+    Object.entries(d.seen || {}).forEach(([k, v]) => { sm[k] = v && v.toMillis ? v.toMillis() : 0; });
+    typMap = d.typing || {}; showTyping();
+    if (JSON.stringify(sm) !== JSON.stringify(seenMap)){ seenMap = sm; if (lastDocs.length) renderNow(); }
+  }, () => {});
+  markSeen();
+}
+$("back").onclick = () => { if (unsub){ unsub(); unsub = null; } if (unsubMeta){ unsubMeta(); unsubMeta = null; } cur = null; $("typ").hidden = true; $("chat").hidden = true; $("home").hidden = false; };
+$("hout").onclick = () => $("logout").onclick();
+$("vol").oninput = () => { $("rv").volume = $("vol").value / 100; };
+
+/* ভিডিও কলে স্ক্রিনে ট্যাপ করলে লেখা-বাটন আসবে, আবার ট্যাপ করলে যাবে */
+let uiT = null, uiArmed = false;
+const callEl = $("call");
+function uiShow(){
+  callEl.classList.remove("clean"); clearTimeout(uiT);
+  uiT = setTimeout(() => { if (uiArmed) callEl.classList.add("clean"); }, 4000);
+}
+callEl.addEventListener("click", e => {
+  if (!uiArmed || callEl.classList.contains("novid")) return;
+  if (e.target.closest("button,input")){ uiShow(); return; }
+  const small = callEl.classList.contains("swap") ? "rv" : "lv";
+  if (e.target.id === small) return;
+  if (callEl.classList.contains("clean")) uiShow(); else { clearTimeout(uiT); callEl.classList.add("clean"); }
+}, true);
+callEl.addEventListener("input", () => { if (uiArmed) uiShow(); });
+const uiMo = new MutationObserver(() => {
+  if (callEl.hidden){ uiArmed = false; clearTimeout(uiT); callEl.classList.remove("clean"); return; }
+  if (!uiArmed && $("cstat").textContent.includes("সংযুক্ত")){ uiArmed = true; uiShow(); }
+});
+uiMo.observe(callEl, { attributes: true, attributeFilter: ["hidden"] });
+uiMo.observe($("cstat"), { childList: true, characterData: true, subtree: true });
+
+/* ---------- রিংটোন (কল আসার সময় ও ডাকার সময়) ---------- */
+let ac = null, ringT = null;
+document.addEventListener("click", () => {
+  if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+  if (ac.state === "suspended") ac.resume();
+});
+function beep(){
+  if (!ac || ac.state !== "running") return;
+  const o = ac.createOscillator(), gn = ac.createGain(), t = ac.currentTime;
+  o.frequency.value = 480; o.connect(gn); gn.connect(ac.destination);
+  gn.gain.setValueAtTime(0.25, t); gn.gain.setValueAtTime(0, t + 0.4);
+  o.start(t); o.stop(t + 0.45);
+}
+function ring(on){
+  if (!on){ if (ringT){ clearInterval(ringT); ringT = null; } return; }
+  if (ringT) return;
+  const go = () => { beep(); if (navigator.vibrate) navigator.vibrate([400, 200, 400]); };
+  go(); ringT = setInterval(go, 2000);
+}
+const ringCheck = () => ring(!$("inc").hidden || (!$("call").hidden && $("cstat").textContent.includes("ডাকা")));
+const mo = new MutationObserver(ringCheck);
+mo.observe($("inc"), { attributes: true, attributeFilter: ["hidden"] });
+mo.observe($("call"), { attributes: true, attributeFilter: ["hidden"] });
+mo.observe($("cstat"), { childList: true, characterData: true, subtree: true });
+$("gmute").onclick = () => { const t = g && g.stream.getAudioTracks()[0]; if (t){ t.enabled = !t.enabled; $("gmute").classList.toggle("off", !t.enabled); } };
+$("gcam").onclick = () => { const t = g && g.stream.getVideoTracks()[0]; if (t){ t.enabled = !t.enabled; $("gcam").classList.toggle("off", !t.enabled); } };
 </script>
-<script>if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js"); }</script>
+<script>if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(r => r.update()).catch(() => {}); }</script>
 </body>
 </html>
