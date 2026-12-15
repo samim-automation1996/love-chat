@@ -437,7 +437,7 @@ function showCall(name, text, video){
   $("cname").textContent = name;
   $("cstat").textContent = text;
   $("call").hidden = false;
-  history.pushState({ call: 1 }, ""); /* callbackguard */
+  guard(5); /* callbackguard */
 }
 
 async function setupPc(video){
@@ -577,12 +577,18 @@ function endLocal(){
   $("mute").classList.remove("off"); $("cam").classList.remove("off");
   $("call").hidden = true;
 }
-window.addEventListener("popstate", () => {
+let gc = 0;
+function guard(n){ for (let i = 0; i < n; i++){ history.pushState({ call: 1 }, ""); gc++; } }
+window.addEventListener("popstate", e => {
+  gc = Math.max(0, gc - 1);
   if (!$("call").hidden || !$("gcall").hidden){
-    history.pushState({ call: 1 }, "");
+    guard(1);
     $("cstat").textContent = "কল কাটতে লাল 'কল কাটুন' বাটন চাপুন";
+  } else if (e.state && e.state.call){
+    history.back();
   }
 });
+["call", "gcall"].forEach(id => $(id).addEventListener("click", () => { if (gc < 6) guard(2); }, true));
 let facing = "user";
 async function getCam(f){
   const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: f } } });
@@ -722,7 +728,7 @@ async function joinGroup(gid, video, starter){
     if (ps.size >= MAXG && !ps.docs.some(x => x.id === me)) throw new Error("কল পূর্ণ (সর্বোচ্চ " + MAXG + " জন)");
     g.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: video ? { facingMode: "user" } : false });
     $("gcall").hidden = false; $("gcam").hidden = !video;
-    history.pushState({ call: 1 }, "");
+    guard(5);
     gTile(me, name, true).querySelector("video").srcObject = g.stream;
     await setDoc(doc(db, "gcalls", gid, "peers", me), { name, sess: g.sess, joined: serverTimestamp() });
     g.joined = true;
