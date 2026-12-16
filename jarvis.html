@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#020b14">
+<title>জার্ভিস</title>
+<style>
+:root{--c:#2de2ff;--bg:#020b14;--txt:#cfeffc;--dim:#6f9db0}
+body.listen{--c:#37ff9b}
+body.think{--c:#ffc83d}
+body.speak{--c:#6fb8ff}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(circle at 50% 28%,#07263f,var(--bg) 68%);color:var(--txt);font-family:system-ui,"Noto Sans Bengali",sans-serif;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button{border:0;font:inherit;cursor:pointer;color:inherit}
+[hidden]{display:none!important}
+header{display:flex;justify-content:space-between;align-items:center;padding:10px 16px}
+header b{color:var(--c);font-size:18px;letter-spacing:3px;transition:color .4s}
+#gear{background:none;font-size:22px;color:var(--c)}
+#hud{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 10px}
+svg{width:min(62vw,270px);height:auto;color:var(--c);filter:drop-shadow(0 0 10px var(--c));transition:color .4s}
+.r1,.r2,.r3,#core{transform-origin:150px 150px}
+.r1{animation:sp 16s linear infinite}
+.r2{animation:sp 10s linear infinite reverse}
+.r3{animation:sp 26s linear infinite}
+#core{animation:pu 3.2s ease-in-out infinite}
+body.listen #core,body.speak #core{animation-duration:.7s}
+body.think .r1,body.think .r2{animation-duration:3s}
+@keyframes sp{to{transform:rotate(360deg)}}
+@keyframes pu{50%{transform:scale(1.12);opacity:.7}}
+@media (prefers-reduced-motion:reduce){.r1,.r2,.r3,#core{animation:none}}
+#st{color:var(--c);font-size:15px;min-height:22px;transition:color .4s}
+#log{flex:1;overflow-y:auto;padding:8px 16px;display:flex;flex-direction:column;gap:8px;min-height:0}
+#log div{max-width:88%;padding:8px 12px;border-radius:12px;line-height:1.5;font-size:15px}
+.u{align-self:flex-end;background:#0a2a3a;color:var(--txt)}
+.a{align-self:flex-start;border:1px solid #14485e;color:#e6f9ff}
+#bar{display:flex;gap:8px;padding:6px 14px}
+#t{flex:1;background:#041a28;border:1px solid #14485e;color:var(--txt);border-radius:22px;padding:12px 16px;font-size:16px;outline:none}
+#t:focus-visible,button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+#send{width:46px;border-radius:50%;background:#0a2a3a;color:var(--c);font-size:18px}
+#mic{align-self:center;width:72px;height:72px;margin:6px 0 14px;border-radius:50%;background:var(--c);color:#02202c;font-size:30px;box-shadow:0 0 24px var(--c);transition:background .4s,box-shadow .4s}
+#set{position:fixed;inset:0;z-index:5;background:rgba(2,11,20,.97);padding:calc(20px + env(safe-area-inset-top)) 20px 20px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+#set label{font-size:14px;color:var(--dim)}
+#set input,#set select{width:100%;background:#041a28;border:1px solid #14485e;color:var(--txt);border-radius:10px;padding:12px;font-size:16px}
+#set .row{display:flex;gap:10px;align-items:center}
+#set .row input{width:auto}
+#set button{padding:13px;border-radius:12px;background:var(--c);color:#02202c;font-weight:700}
+#set button.alt{background:#0a2a3a;color:var(--txt)}
+#set p{margin:0;font-size:13px;color:var(--dim);line-height:1.5}
+</style>
+</head>
+<body>
+<header><b>জার্ভিস</b><button id="gear" aria-label="সেটিংস">⚙</button></header>
+<div id="hud">
+  <svg viewBox="0 0 300 300" aria-hidden="true">
+    <g class="r3"><circle cx="150" cy="150" r="140" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 9" opacity=".6"/></g>
+    <g class="r1"><circle cx="150" cy="150" r="118" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="70 26 12 26" opacity=".85"/></g>
+    <g class="r2"><circle cx="150" cy="150" r="96" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="22 12"/></g>
+    <circle cx="150" cy="150" r="70" fill="none" stroke="currentColor" stroke-width="1" opacity=".45"/>
+    <circle id="core" cx="150" cy="150" r="48" fill="currentColor" opacity=".22"/>
+    <circle cx="150" cy="150" r="28" fill="currentColor"/>
+  </svg>
+  <div id="st" role="status">অপেক্ষায়</div>
+</div>
+<div id="log" aria-live="polite"></div>
+<div id="bar"><input id="t" placeholder="লিখুন, অথবা মাইক চাপুন" autocomplete="off"><button id="send" aria-label="পাঠান">➤</button></div>
+<button id="mic" aria-label="কথা বলুন">🎙</button>
+
+<div id="set" hidden>
+  <label for="k">Gemini API key (শুধু এই ফোনে থাকবে)</label>
+  <input id="k" type="password" autocomplete="off">
+  <label for="m">মডেল</label>
+  <input id="m">
+  <label for="n">আমাকে কী বলে ডাকবে</label>
+  <input id="n">
+  <label for="l">কথা বলার ভাষা</label>
+  <select id="l"><option value="bn-BD">বাংলা</option><option value="en-US">English</option><option value="hi-IN">हिन्दी</option></select>
+  <div class="row"><input type="checkbox" id="v"><label for="v">উত্তর জোরে বলবে</label></div>
+  <p>key নেওয়ার জায়গা: aistudio.google.com/apikey। key কোডে নেই, শুধু এই ফোনের ব্রাউজারে সেভ হয়।</p>
+  <button id="ok">সেভ করুন</button>
+  <button id="clr" class="alt">কথোপকথন মুছুন</button>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const S = { key: "", model: "gemini-3.8-flash", name: "বস", lang: "bn-BD", voice: true };
+try { Object.assign(S, JSON.parse(localStorage.getItem("jv") || "{}")); } catch(e){}
+const save = () => { try { localStorage.setItem("jv", JSON.stringify(S)); } catch(e){} };
+let hist = [], busy = false, rec = null;
+const LBL = { listen: "শুনছি...", think: "ভাবছি...", speak: "বলছি...", "": "অপেক্ষায়" };
+
+function mode(m){ document.body.className = m || ""; $("st").textContent = LBL[m || ""]; }
+function add(cls, t){ const d = document.createElement("div"); d.className = cls; d.textContent = t; $("log").appendChild(d); $("log").scrollTop = 1e9; }
+
+function speak(t){
+  if (!S.voice || !window.speechSynthesis){ mode(""); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t);
+  u.lang = S.lang; u.rate = 0.9;
+  const v = speechSynthesis.getVoices().find(x => x.lang.toLowerCase().startsWith(S.lang.slice(0, 2)));
+  if (v) u.voice = v;
+  u.onstart = () => mode("speak");
+  u.onend = u.onerror = () => mode("");
+  speechSynthesis.speak(u);
+}
+
+async function ask(text){
+  if (!S.key){ openSet(); return; }
+  busy = true; add("u", text); mode("think");
+  hist.push({ role: "user", parts: [{ text }] });
+  hist = hist.slice(-12);
+  const sys = "তুমি জার্ভিস, একজন বুদ্ধিমান এআই সহকারী। ব্যবহারকারীকে '" + S.name + "' বলে ডাকো। ব্যবহারকারী যে ভাষায় বলে সেই ভাষায়, সংক্ষেপে (সর্বোচ্চ ২-৩ বাক্য) উত্তর দাও।";
+  try {
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(S.model) + ":generateContent?key=" + encodeURIComponent(S.key), {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: hist })
+    });
+    const j = await r.json();
+    if (!r.ok) throw new Error((j.error && j.error.message) || r.status);
+    const c = j.candidates && j.candidates[0] && j.candidates[0].content;
+    const a = ((c && c.parts) || []).map(p => p.text || "").join("").trim() || "উত্তর পাইনি, আবার বলুন।";
+    hist.push({ role: "model", parts: [{ text: a }] });
+    add("a", a); speak(a);
+  } catch(e){
+    hist.pop(); add("a", "সমস্যা: " + e.message + " (key বা মডেলের নাম ⚙ থেকে দেখুন)"); mode("");
+  }
+  busy = false;
+}
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+$("mic").onclick = () => {
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  if (!SR){ add("a", "এই ব্রাউজারে ভয়েস ইনপুট নেই। Chrome-এ খুলুন।"); return; }
+  if (rec){ rec.stop(); return; }
+  rec = new SR(); rec.lang = S.lang; rec.interimResults = false;
+  let got = "";
+  rec.onstart = () => mode("listen");
+  rec.onresult = e => { got = e.results[0][0].transcript; };
+  rec.onerror = e => { add("a", "মাইক চালু হয়নি (" + e.error + "), অনুমতি দিন।"); };
+  rec.onend = () => { rec = null; mode(""); if (got && !busy) ask(got); };
+  rec.start();
+};
+const send = () => { const v = $("t").value.trim(); $("t").value = ""; if (v && !busy) ask(v); };
+$("send").onclick = send;
+$("t").addEventListener("keydown", e => { if (e.key === "Enter") send(); });
+
+function openSet(){
+  $("k").value = S.key; $("m").value = S.model; $("n").value = S.name; $("l").value = S.lang; $("v").checked = S.voice;
+  $("set").hidden = false;
+}
+$("gear").onclick = openSet;
+$("ok").onclick = () => {
+  S.key = $("k").value.trim(); S.model = $("m").value.trim() || "gemini-3.8-flash";
+  S.name = $("n").value.trim() || "বস"; S.lang = $("l").value; S.voice = $("v").checked;
+  save(); $("set").hidden = true;
+  if (!S.key) add("a", "বাকি কাজের জন্য ⚙ থেকে Gemini API key দিন।");
+};
+$("clr").onclick = () => { hist = []; $("log").textContent = ""; $("set").hidden = true; };
+
+add("a", S.key ? S.name + ", আমি তৈরি। কী করতে পারি?" : "আমি জার্ভিস। শুরু করতে ⚙ চেপে Gemini API key দিন।");
+</script>
+</body>
+</html>
