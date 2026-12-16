@@ -102,6 +102,7 @@ header button.hb.lo svg{fill:none;stroke:var(--accent);stroke-width:2;stroke-lin
 #volw{position:absolute;left:12%;right:12%;bottom:170px;z-index:2;text-align:center;color:#fff}
 .ov .top,#volw,.ctl{transition:opacity .3s}
 #call.clean .top,#call.clean #volw,#call.clean .ctl{opacity:0;pointer-events:none}
+#call:not(.novid) #volw{display:none}
 #call:not(.novid) .big{display:none}
 #call:not(.novid) .top{align-self:flex-start;text-align:left;margin-left:4px;text-shadow:0 1px 6px rgba(0,0,0,.7)}
 #call:not(.novid) .top h2{font-size:20px;margin:0}
@@ -116,6 +117,7 @@ header button.hb.lo svg{fill:none;stroke:var(--accent);stroke-width:2;stroke-lin
     <input id="name" placeholder="আপনার নাম (নতুন অ্যাকাউন্টের জন্য)">
     <input id="email" type="email" placeholder="ইমেইল" autocomplete="email">
     <input id="pass" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" autocomplete="current-password">
+    <label style="font-size:14px;color:var(--muted);display:flex;align-items:center;gap:8px"><input type="checkbox" id="showpw" style="width:auto;padding:0"> পাসওয়ার্ড দেখান</label>
     <div id="err"></div>
     <button id="login">লগইন</button>
     <button id="signup" class="alt">নতুন অ্যাকাউন্ট খুলুন</button>
@@ -256,7 +258,8 @@ $("hname").onclick = async () => {
 
 function showErr(e){
   const map = {
-    "auth/invalid-credential":"ইমেইল বা পাসওয়ার্ড ভুল",
+    "auth/invalid-credential":"ইমেইল বা পাসওয়ার্ড ভুল। অ্যাকাউন্ট না থাকলে আগে 'নতুন অ্যাকাউন্ট খুলুন' চাপুন",
+    "auth/too-many-requests":"অনেকবার ভুল হয়েছে, একটু পরে আবার চেষ্টা করুন",
     "auth/email-already-in-use":"এই ইমেইলে আগেই অ্যাকাউন্ট আছে",
     "auth/weak-password":"পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে",
     "auth/invalid-email":"ইমেইলটা ঠিক নেই",
@@ -265,6 +268,8 @@ function showErr(e){
   $("err").textContent = (map[e.code] || "সমস্যা হয়েছে") + " (" + (e.code || e.message) + ")";
 }
 
+$("showpw").onchange = () => { $("pass").type = $("showpw").checked ? "text" : "password"; };
+if (/FBAN|FBAV|Instagram|Messenger|Line\//i.test(navigator.userAgent)) $("err").textContent = "⚠️ এটা অ্যাপের ভেতরের ব্রাউজার। Chrome-এ খুলুন (⋮ → Open in browser), নইলে লগইন ও কল ঠিক চলবে না";
 $("login").onclick = async () => {
   $("err").textContent = "";
   try {
@@ -432,7 +437,7 @@ let pc = null, localStream = null, callId = null, unsubs = [], incoming = null, 
 
 function showCall(name, text, video){
   isVideo = video; $("rv").volume = video ? 1 : 0.7; $("vol").value = video ? 100 : 70;
-  $("call").classList.toggle("novid", !video);
+  $("call").classList.toggle("novid", !video); $("call").classList.remove("clean");
   $("cam").hidden = !video; $("flip").hidden = !video;
   $("cname").textContent = name;
   $("cstat").textContent = text;
@@ -889,7 +894,7 @@ callEl.addEventListener("click", e => {
 callEl.addEventListener("input", () => { if (uiArmed) uiShow(); });
 const uiMo = new MutationObserver(() => {
   if (callEl.hidden){ uiArmed = false; clearTimeout(uiT); callEl.classList.remove("clean"); return; }
-  if (!uiArmed && $("cstat").textContent.includes("সংযুক্ত")){ uiArmed = true; uiShow(); }
+  if (!uiArmed && !callEl.classList.contains("novid") && $("cstat").textContent.includes("সংযুক্ত")){ uiArmed = true; uiShow(); }
 });
 uiMo.observe(callEl, { attributes: true, attributeFilter: ["hidden"] });
 uiMo.observe($("cstat"), { childList: true, characterData: true, subtree: true });
