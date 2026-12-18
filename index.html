@@ -107,6 +107,9 @@ header button.hb.lo svg{fill:none;stroke:var(--accent);stroke-width:2;stroke-lin
 #call:not(.novid) .top{align-self:flex-start;text-align:left;margin-left:4px;text-shadow:0 1px 6px rgba(0,0,0,.7)}
 #call:not(.novid) .top h2{font-size:20px;margin:0}
 #call:not(.novid) .top p{font-size:14px}
+/* group call text buttons */
+header button.hb.tx{width:auto;padding:0 12px;border-radius:21px;gap:5px;font-size:13px;color:#fff}
+header button.hb.tx svg{width:20px;height:20px}
 </style>
 </head>
 <body>
@@ -150,7 +153,8 @@ header button.hb.lo svg{fill:none;stroke:var(--accent);stroke-width:2;stroke-lin
       <button id="back" class="hb lo" aria-label="পেছনে">←</button><b id="ctitle">💞 চ্যাট</b>
       <button id="vcall" class="hb" aria-label="ভয়েস কল" title="ভয়েস কল"><svg viewBox="0 0 24 24"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.92-6.8l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/></svg></button>
       <button id="ccall" class="hb" aria-label="ভিডিও কল" title="ভিডিও কল"><svg viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l3.29 3.29c.63.63 1.71.18 1.71-.71V7.91c0-.89-1.08-1.34-1.71-.71L17 10.5z"/></svg></button>
-      <button id="gbtn" class="hb" aria-label="গ্রুপ কল" title="গ্রুপ কল"><svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg></button>
+      <button id="gbtn" class="hb tx" aria-label="গ্রুপ ভয়েস কল" title="গ্রুপ ভয়েস কল"><svg viewBox="0 0 24 24"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.92-6.8l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/></svg>ভয়েস</button>
+      <button id="gvbtn" class="hb tx" aria-label="গ্রুপ ভিডিও কল" title="গ্রুপ ভিডিও কল"><svg viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l3.29 3.29c.63.63 1.71.18 1.71-.71V7.91c0-.89-1.08-1.34-1.71-.71L17 10.5z"/></svg>ভিডিও</button>
       <button id="logout" class="hb lo" aria-label="বের হই" title="বের হই"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
     </header>
     <div id="msgs"></div>
@@ -779,7 +783,8 @@ async function leaveGroup(){
     } else if (c.starter) await updateDoc(doc(db, "gcalls", c.gid), { status: "ended" });
   } catch(e){}
 }
-$("gbtn").onclick = () => { if (!g && cur) startGroup(confirm("ভিডিও সহ গ্রুপ কল?\n(ঠিক আছে = ভিডিও, বাতিল = শুধু ভয়েস)")); };
+$("gbtn").onclick = () => { if (!g && cur) startGroup(false); };
+$("gvbtn").onclick = () => { if (!g && cur) startGroup(true); };
 $("gban").onclick = () => { if (gInvite) joinGroup(gInvite.gid, gInvite.video, false); };
 $("ghang").onclick = leaveGroup;
 
@@ -846,6 +851,7 @@ function openChat(id, c){
   cur = { id, members: c.members, other: two ? c.members.find(x => x !== me) : null };
   $("ctitle").textContent = chatTitle(c, me);
   $("vcall").hidden = $("ccall").hidden = !two;
+  $("gbtn").hidden = $("gvbtn").hidden = two;
   $("home").hidden = true; $("chat").hidden = false;
   if (unsub) unsub();
   if (unsubMeta) unsubMeta();
