@@ -42,6 +42,7 @@ footer button.alt{padding:0 12px}
 #typ{padding:4px 14px;font-size:12px;color:var(--muted)}
 #imgv{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.93);display:flex;align-items:center;justify-content:center}
 #imgv img{max-width:100%;max-height:100%}
+#imgdl{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;padding:12px 22px;border-radius:30px;text-decoration:none;font-size:16px;z-index:2}
 .ov{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:60px 20px 40px;color:#fff;text-align:center;background:linear-gradient(160deg,#3b0a2a,#be185d 60%,#fb7185)}
 .ov .big{font-size:64px}
 .ov h2{margin:8px 0 4px}
@@ -197,7 +198,7 @@ header button.hb.tx svg{width:20px;height:20px}
     </div>
   </div>
 
-  <div id="imgv" hidden><img alt=""></div>
+  <div id="imgv" hidden><img alt=""><a id="imgdl" download="love-chat-photo.jpg">⬇️ ডাউনলোড</a></div>
 </div>
 
 <script type="module">
@@ -314,7 +315,7 @@ function render(docs, uid){
       im.className = "pic";
       im.onload = () => { if (near) box.scrollTop = box.scrollHeight; };
       im.src = x.img;
-      im.onclick = () => { $("imgv").querySelector("img").src = x.img; $("imgv").hidden = false; };
+      im.onclick = () => { $("imgv").querySelector("img").src = x.img; $("imgdl").href = x.img; $("imgdl").download = "love-chat-" + Date.now() + ".jpg"; $("imgv").hidden = false; };
       el.appendChild(im);
     }
     if (x.text) el.appendChild(document.createTextNode(x.text));
@@ -332,7 +333,7 @@ function render(docs, uid){
   if (near) box.scrollTop = box.scrollHeight;
 }
 function renderNow(){ const u = auth.currentUser; if (u) render(lastDocs, u.uid); }
-$("imgv").onclick = () => { $("imgv").hidden = true; };
+$("imgv").onclick = e => { if (e.target.id === "imgdl") return; $("imgv").hidden = true; };
 
 onAuthStateChanged(auth, user => {
   $("splash").hidden = true;
